@@ -23,7 +23,11 @@ module.exports = defineConfig({
   },
   /* O app não tem tema escuro próprio (nenhum prefers-color-scheme no CSS):
      um projeto com colorScheme "dark" só repetia a tela clara e saiu em 16/11/2026 */
-  projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"], colorScheme: "light" } }],
+  /* Celular (#36): o axe e a largura também em 412 px; o Pixel 7 roda no mesmo Chromium do CI */
+  projects: [
+    { name: "chromium", use: { ...devices["Desktop Chrome"], colorScheme: "light" } },
+    { name: "celular", use: { ...devices["Pixel 7"], colorScheme: "light" } },
+  ],
   webServer: {
     command: "node src/server.js",
     url: `http://localhost:${PORT}/health`,
