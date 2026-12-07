@@ -1,6 +1,7 @@
 /* Tela de edição do job (/job/:id) no navegador: salvar, excluir só com teclado e axe (#27) */
 const { test, expect } = require("@playwright/test");
 const AxeBuilder = require("@axe-core/playwright").default;
+const { semRolagemLateral } = require("./largura");
 
 /* Sem rede externa (fontes, imagens de exemplo): o teste depende só do app local */
 test.beforeEach(async ({ context }) => {
@@ -41,6 +42,7 @@ async function tabAte(page, alvo, maximo = 20) {
 async function semViolacoes(page) {
   const { violations } = await new AxeBuilder({ page }).analyze();
   expect(violations.map((v) => `${v.id} (${v.impact}): ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`)).toEqual([]);
+  await semRolagemLateral(page, new URL(page.url()).pathname);
 }
 
 test("edição salva as horas e mostra o novo valor no aside", async ({ page, baseURL }, info) => {
