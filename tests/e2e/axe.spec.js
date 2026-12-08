@@ -203,24 +203,35 @@ test("perfil com Salvar dados depois dos campos, na tela do celular e no Tab", a
     }
   }
 });
-/* Rótulos com quebra (#47, R19 de UX/UI do #49): no celular a quebra não cria linha (a frase quebra pela largura);
-   no computador o rótulo segue em 2 linhas, que alinham os campos dos pares */
-for (const rota of ["/job", "/profile"]) {
-  test(`rótulos de ${rota} sem quebra forçada no celular e em 2 linhas no computador`, async ({ page }) => {
-    await page.goto(rota);
-    await page.evaluate(() => document.fonts.ready);
-    const m = await page.evaluate(() => [...document.querySelectorAll("label")].filter((l) => l.querySelector(".quebra-larga")).map((l) => {
-      const copia = l.cloneNode(true);
-      copia.querySelectorAll("br").forEach((br) => br.replaceWith(" "));
-      l.after(copia);
-      const r = { altura: l.getBoundingClientRect().height, semQuebra: copia.getBoundingClientRect().height, linha: parseFloat(getComputedStyle(l).lineHeight) || parseFloat(getComputedStyle(l).fontSize) * 1.2 };
-      copia.remove();
-      return r;
-    }));
-    expect(m).toHaveLength(rota === "/job" ? 2 : 5);
-    for (const r of m) {
-      if (page.viewportSize().width <= 800) expect(Math.abs(r.altura - r.semQuebra)).toBeLessThanOrEqual(1);
-      else expect(r.altura).toBeGreaterThanOrEqual(r.linha * 1.8);
+/* Rótulos com quebra (#47, R19 de UX/UI do #49): até 1000 px a quebra não cria linha (a frase quebra pela largura);
+   com os pares lado a lado, a partir de 1001 px, o rótulo segue em 2 linhas, que alinham os campos.
+   A edição do job entra no laço, e as bordas 800 e 1000/1001 são medidas (R19 de QA do #51) */
+for (const rota of ["/job", "/job/:id", "/profile"]) {
+  test(`rótulos de ${rota} sem quebra forçada até 1000 px e em 2 linhas no computador`, async ({ page, baseURL }) => {
+    let url = rota;
+    if (rota === "/job/:id") {
+      await criarJob(page, baseURL, "Job para medir os rótulos");
+      await page.goto("/");
+      url = await page.getByRole("link", { name: /Editar/ }).first().getAttribute("href");
+    }
+    const larguras = page.viewportSize().width <= 800 ? [page.viewportSize().width, 800] : [1000, 1001, page.viewportSize().width];
+    for (const largura of larguras) {
+      await page.setViewportSize({ width: largura, height: 900 });
+      await page.goto(url);
+      await page.evaluate(() => document.fonts.ready);
+      const m = await page.evaluate(() => [...document.querySelectorAll("label")].filter((l) => l.querySelector(".quebra-larga")).map((l) => {
+        const copia = l.cloneNode(true);
+        copia.querySelectorAll("br").forEach((br) => br.replaceWith(" "));
+        l.after(copia);
+        const r = { altura: l.getBoundingClientRect().height, semQuebra: copia.getBoundingClientRect().height, linha: parseFloat(getComputedStyle(l).lineHeight) || parseFloat(getComputedStyle(l).fontSize) * 1.2 };
+        copia.remove();
+        return r;
+      }));
+      expect(m).toHaveLength(rota === "/profile" ? 5 : 2);
+      for (const r of m) {
+        if (largura <= 1000) expect(Math.abs(r.altura - r.semQuebra)).toBeLessThanOrEqual(1);
+        else expect(r.altura).toBeGreaterThanOrEqual(r.linha * 1.8);
+      }
     }
   });
 }
