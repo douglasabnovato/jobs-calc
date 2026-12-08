@@ -7,6 +7,8 @@
   /* O reset global (* { margin: 0 }) tira o margin: auto que centraliza o <dialog> */
   margin: auto;
   border: 0;
+  /* Sem borda, o contorno some no modo de alto contraste; o outline transparente vira a cor do sistema ali (R19 de UX/UI do #45) */
+  outline: 1px solid transparent;
   background: #F0F2F5;
 
   border-radius: 0.313rem;
