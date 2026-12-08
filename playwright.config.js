@@ -23,10 +23,13 @@ module.exports = defineConfig({
   },
   /* O app não tem tema escuro próprio (nenhum prefers-color-scheme no CSS):
      um projeto com colorScheme "dark" só repetia a tela clara e saiu em 16/11/2026 */
-  /* Celular (#36): o axe e a largura também em 412 px; o Pixel 7 roda no mesmo Chromium do CI */
+  /* Celular (#36): o axe e a largura também em 412 px; o Pixel 7 roda no mesmo Chromium do CI.
+     O celular-320 (#42) é o mesmo aparelho com a janela de 320 px */
   projects: [
     { name: "chromium", use: { ...devices["Desktop Chrome"], colorScheme: "light" } },
     { name: "celular", use: { ...devices["Pixel 7"], colorScheme: "light" } },
+    /* Reflow a 320 px CSS, a medida da WCAG 1.4.10 (#42) */
+    { name: "celular-320", use: { ...devices["Pixel 7"], viewport: { width: 320, height: 640 }, colorScheme: "light" } },
   ],
   webServer: {
     command: "node src/server.js",

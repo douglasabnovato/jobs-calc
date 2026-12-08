@@ -44,4 +44,10 @@ test("axe sem violações na confirmação de exclusão aberta", async ({ page, 
   await expect(page.getByRole("dialog")).toBeVisible();
   await semViolacoes(page);
 });
+/* Alvo de toque (WCAG 2.5.5, R19 de UX/UI do #43): o botão do painel tem pelo menos 44 px de altura em todo projeto */
+test("botão Adicionar novo job com pelo menos 44 px de altura", async ({ page }) => {
+  await page.goto("/");
+  const caixa = await page.getByRole("link", { name: "Adicionar novo job" }).boundingBox();
+  expect(caixa.height).toBeGreaterThanOrEqual(44);
+});
 /* Fim de axe.spec.js */
