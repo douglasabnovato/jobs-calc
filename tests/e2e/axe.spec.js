@@ -131,7 +131,7 @@ for (const rota of ["/job", "/job/:id", "/profile"]) {
     }
     const tamanhos = await page.evaluate(() => {
       const px = (s) => [...document.querySelectorAll(s)].map((el) => parseFloat(getComputedStyle(el).fontSize));
-      return { campos: px("input:not([type=hidden])"), rotulos: px("label"), valor: px("aside.card p:not(.hours-month), dialog.modal p"), titulo: px(".page-header.inner h1"), apoio: px("p.hint, p.hours-month, p.field-error, .button") };
+      return { campos: px("input:not([type=hidden])"), rotulos: px("label"), valor: px("aside.card p:not(.hours-month), dialog.modal p"), titulo: px(".page-header.inner h1"), apoio: px("p.hint, p.hours-month, p.field-error, .button"), horas: px("p.hours-month") };
     });
     expect(tamanhos.campos.length).toBeGreaterThan(0);
     expect(tamanhos.rotulos.length).toBeGreaterThan(0);
@@ -140,6 +140,8 @@ for (const rota of ["/job", "/job/:id", "/profile"]) {
     for (const grupo of ["valor", "titulo", "apoio"]) expect(tamanhos[grupo].length).toBeGreaterThan(0);
     expect(Math.min(...tamanhos.valor, ...tamanhos.titulo)).toBeGreaterThanOrEqual(16);
     expect(Math.min(...tamanhos.apoio)).toBeGreaterThanOrEqual(14);
+    /* A base de horas do perfil é uma ajuda: 14 px, abaixo do valor do cartão (16) */
+    for (const h of tamanhos.horas) expect(h).toBe(14);
   });
 }
 /* As regras valem até o limite de 800 px, e não só nas larguras dos projetos (R19 de QA); com toque, o campo segue com 16 px acima disso */
