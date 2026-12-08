@@ -56,9 +56,11 @@ main {
    e o segundo de cada par 15 px recuado. Mesmo bloco de 1 coluna do job.css (#44); fica no fim
    porque este arquivo carrega depois do main.css e a regra de cima (22rem e margin-right 8rem) ganhava */
 @media (max-width: 800px) {
+  /* O cartão vem depois do formulário no HTML (#47, R19 de UX/UI do #49): no celular, Salvar dados
+     fica depois dos 7 campos, na tela e no Tab */
   aside.card {
     width: 100%;
-    margin: 0 0 2rem;
+    margin: 2rem 0;
   }
 
   .input-wrapper {
@@ -86,5 +88,12 @@ main {
   main,
   aside.card {
     max-width: 32rem;
+  }
+}
+
+/* No computador o cartão segue à esquerda, como antes: a ordem visual muda só aqui, e não no celular (WCAG 2.4.3) */
+@media (min-width: 801px) {
+  aside.card {
+    order: -1;
   }
 }

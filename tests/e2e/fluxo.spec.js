@@ -18,7 +18,8 @@ test("perfil, job no painel e exclusão só com teclado", async ({ page }, info)
   await page.getByLabel(/quero trabalhar por semana/).fill("5");
   await page.getByLabel(/semanas.*de férias/).fill("4");
   await page.getByRole("button", { name: "Salvar dados" }).click();
-  await expect(page.locator("p.flash")).toHaveText(/Perfil salvo/);
+  /* O valor novo vem na confirmação, no topo: a 320 px o cartão fica ~1150 px abaixo (R19 de UX/UI do #50) */
+  await expect(page.locator("p.flash")).toHaveText(/^Perfil salvo\. O valor da sua hora agora é R\$\s52,00\.$/);
   await expect(page.locator("aside strong")).toHaveText(/R\$\s52,00/);
   await expect(page.locator(".hours-month")).toContainText("100 horas");
 

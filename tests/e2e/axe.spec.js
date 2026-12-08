@@ -177,6 +177,32 @@ test("perfil no computador com os campos em pares e o cartão ao lado", async ({
   expect(Math.abs(m.cartao.top - m.form.top)).toBeLessThan(m.cartao.height);
   expect(Math.abs(m.margem - 8 * m.rem)).toBeLessThanOrEqual(1);
 });
+/* Ordem do perfil (#47, R19 de UX/UI do #49): o cartão com Salvar dados vem depois dos 7 campos no HTML.
+   No celular, fica embaixo do último campo; em todas as larguras, o Tab vai do último campo para Salvar dados */
+test("perfil com Salvar dados depois dos campos, na tela do celular e no Tab", async ({ page }) => {
+  await page.goto("/profile");
+  const celular = page.viewportSize().width <= 800;
+  const m = await page.evaluate(() => {
+    const r = (el) => el.getBoundingClientRect();
+    const campos = [...document.querySelectorAll("form input:not([type=hidden])")];
+    return { ultimo: r(campos[campos.length - 1]).bottom, cartao: r(document.querySelector("aside.card")).top, salvar: r(document.querySelector("aside .button")).top };
+  });
+  if (celular) {
+    expect(m.cartao).toBeGreaterThan(m.ultimo);
+    expect(m.salvar).toBeGreaterThan(m.ultimo);
+  }
+  await page.locator("#billable-percent").focus();
+  await page.keyboard.press("Tab");
+  await expect(page.getByRole("button", { name: "Salvar dados" })).toBeFocused();
+  /* No computador, o cartão à esquerda já a partir de 801 px, a 1ª largura sem o bloco do celular (R19 de QA do #50) */
+  if (!celular) {
+    for (const largura of [801, 1280]) {
+      await page.setViewportSize({ width: largura, height: 900 });
+      const lado = await page.evaluate(() => document.querySelector("main").getBoundingClientRect().left >= document.querySelector("aside.card").getBoundingClientRect().right);
+      expect(lado).toBe(true);
+    }
+  }
+});
 /* Fonte no celular (#47): campos com 16 px (menos que isso faz o iPhone dar zoom ao tocar) e rótulos com 14 px.
    A hierarquia não inverte (R19 de UX/UI do #48): o valor do projeto e o título com 16 px; ajudas, erros e botões com 14 */
 for (const rota of ["/job", "/job/:id", "/profile"]) {
