@@ -50,4 +50,41 @@ test("botão Adicionar novo job com pelo menos 44 px de altura", async ({ page }
   const caixa = await page.getByRole("link", { name: "Adicionar novo job" }).boundingBox();
   expect(caixa.height).toBeGreaterThanOrEqual(44);
 });
+/* Celular (#44): em /job e /job/:id, 1 coluna com os campos a 100% e a mesma margem à esquerda, o cartão do valor
+   alinhado ao formulário e campos, Salvar e Excluir com pelo menos 44 px. No computador o desenho não muda: o teste não roda */
+for (const tela of ["novo", "edição"]) {
+  test(`${tela} do job em 1 coluna, alinhado e com alvos de 44 px no celular`, async ({ page, baseURL }, testInfo) => {
+    test.skip(page.viewportSize().width > 800, "só no celular");
+    if (tela === "edição") {
+      await criarJob(page, baseURL, "Site da padaria com um nome bem comprido");
+      await page.goto("/");
+      await page.getByRole("link", { name: /Editar/ }).first().click();
+      await expect(page).toHaveURL(/\/job\/\d+$/);
+    } else {
+      await page.goto("/job");
+    }
+    const m = await page.evaluate(() => {
+      const caixa = (el) => { const r = el.getBoundingClientRect(); return { esquerda: r.left, largura: r.width, altura: r.height }; };
+      const conteudo = document.querySelector("form fieldset .separator");
+      return {
+        base: caixa(conteudo),
+        campos: [...document.querySelectorAll("form input:not([type=hidden])")].map(caixa),
+        cartao: caixa(document.querySelector("aside.card")),
+        botoes: [...document.querySelectorAll("aside .button")].map(caixa)
+      };
+    });
+    testInfo.annotations.push({ type: "medidas", description: JSON.stringify(m) });
+    expect(m.campos).toHaveLength(3);
+    for (const c of m.campos) {
+      expect(Math.abs(c.esquerda - m.base.esquerda)).toBeLessThanOrEqual(1);
+      expect(Math.abs(c.largura - m.base.largura)).toBeLessThanOrEqual(1);
+      expect(c.altura).toBeGreaterThanOrEqual(44);
+    }
+    expect(Math.abs(m.cartao.esquerda - m.base.esquerda)).toBeLessThanOrEqual(1);
+    expect(Math.abs(m.cartao.largura - m.base.largura)).toBeLessThanOrEqual(1);
+    expect(m.botoes).toHaveLength(2);
+    for (const b of m.botoes) expect(b.altura).toBeGreaterThanOrEqual(44);
+    expect(Math.min(...m.botoes.map((b) => b.largura))).toBeGreaterThanOrEqual(44);
+  });
+}
 /* Fim de axe.spec.js */
