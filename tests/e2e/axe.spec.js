@@ -153,4 +153,12 @@ test("fonte dos campos a 800 px e numa tela de toque de 900 px", async ({ page }
     if (largura === 800) expect(t.rotulo).toBeGreaterThanOrEqual(14);
   }
 });
+/* Com mouse, acima de 800 px, o campo segue a escala (14 px a 900 px): a regra dos 16 px é só para toque (R19 de QA) */
+test("campo com a fonte da escala a 900 px no computador", async ({ page }) => {
+  test.skip(page.viewportSize().width <= 800, "só no computador, sem toque");
+  await page.setViewportSize({ width: 900, height: 900 });
+  await page.goto("/job");
+  const campo = await page.evaluate(() => parseFloat(getComputedStyle(document.querySelector("#name")).fontSize));
+  expect(campo).toBeLessThan(16);
+});
 /* Fim de axe.spec.js */
