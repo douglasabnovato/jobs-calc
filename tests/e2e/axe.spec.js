@@ -236,52 +236,66 @@ for (const rota of ["/job", "/job/:id", "/profile"]) {
   });
 }
 /* De 801 a 1000 px (#47, opção A): o cartão ao lado do formulário, e cada campo na largura do formulário,
-   um embaixo do outro e na mesma margem (antes, pares de 140 a 159 px e as horas do /job desalinhadas) */
-for (const rota of ["/job", "/profile"]) {
-  test(`${rota} de 801 a 1000 px com os campos em 1 coluna e o cartão ao lado`, async ({ page }, testInfo) => {
-    test.skip(page.viewportSize().width <= 800, "só no computador");
-    for (const largura of [801, 900, 1000]) {
-      await page.setViewportSize({ width: largura, height: 900 });
-      await page.goto(rota);
-      const m = await page.evaluate(() => {
-        const caixa = (el) => { const r = el.getBoundingClientRect(); return { esquerda: r.left, direita: r.right, largura: r.width, topo: r.top, base: r.bottom }; };
-        return {
-          base: caixa(document.querySelector("form fieldset .separator")),
-          campos: [...document.querySelectorAll("form input:not([type=hidden])")].map((el) => ({ ...caixa(el), grupo: [...document.querySelectorAll("form fieldset")].indexOf(el.closest("fieldset")), rotulo: caixa(document.querySelector(`label[for="${el.id}"]`)) })),
-          quebras: [...document.querySelectorAll("label")].filter((l) => l.querySelector(".quebra-larga")).map((l) => {
-            const copia = l.cloneNode(true);
-            copia.querySelectorAll("br").forEach((br) => br.replaceWith(" "));
-            l.after(copia);
-            const dif = l.getBoundingClientRect().height - copia.getBoundingClientRect().height;
-            copia.remove();
-            return dif;
-          }),
-          form: caixa(document.querySelector("main")),
-          cartao: caixa(document.querySelector("aside.card")),
-          rolagem: document.documentElement.scrollWidth - document.documentElement.clientWidth
-        };
-      });
-      testInfo.annotations.push({ type: `medidas ${largura}`, description: JSON.stringify(m) });
-      for (const c of m.campos) {
-        expect(Math.abs(c.esquerda - m.base.esquerda)).toBeLessThanOrEqual(1);
-        expect(Math.abs(c.largura - m.base.largura)).toBeLessThanOrEqual(1);
+   um embaixo do outro e na mesma margem (antes, pares de 140 a 159 px e as horas do /job desalinhadas).
+   Também na edição do job e com erro em todos os campos (R19 de QA do #52) */
+for (const rota of ["/job", "/job/:id", "/profile"]) {
+  for (const estado of ["normal", "com erro"]) {
+    test(`${rota} ${estado} de 801 a 1000 px com os campos em 1 coluna e o cartão ao lado`, async ({ page, baseURL }, testInfo) => {
+      test.skip(page.viewportSize().width <= 800, "só no computador");
+      let url = rota;
+      if (rota === "/job/:id") {
+        await criarJob(page, baseURL, "Job para medir a faixa");
+        await page.goto("/");
+        url = await page.getByRole("link", { name: /Editar/ }).first().getAttribute("href");
       }
-      /* Um embaixo do outro, com o mesmo espaço entre todos os campos do mesmo fieldset (dentro do par e entre pares) */
-      const espacos = [];
-      for (let i = 1; i < m.campos.length; i += 1) {
-        const e = m.campos[i].rotulo.topo - m.campos[i - 1].base;
-        expect(e).toBeGreaterThanOrEqual(12);
-        if (m.campos[i].grupo === m.campos[i - 1].grupo) espacos.push(e);
+      for (const largura of [801, 900, 1000]) {
+        await page.setViewportSize({ width: largura, height: 900 });
+        await page.goto(url);
+        if (estado === "com erro") {
+          for (const campo of await page.locator("form input:not([type=hidden])").all()) await campo.fill("");
+          await page.locator("aside .button.green").click();
+          await expect(page.locator("form input[aria-invalid=true]").first()).toBeVisible();
+        }
+        const m = await page.evaluate(() => {
+          const caixa = (el) => { const r = el.getBoundingClientRect(); return { esquerda: r.left, direita: r.right, largura: r.width, topo: r.top, base: r.bottom }; };
+          return {
+            base: caixa(document.querySelector("form fieldset .separator")),
+            campos: [...document.querySelectorAll("form input:not([type=hidden])")].map((el) => ({ ...caixa(el), grupo: [...document.querySelectorAll("form fieldset")].indexOf(el.closest("fieldset")), rotulo: caixa(document.querySelector(`label[for="${el.id}"]`)) })),
+            quebras: [...document.querySelectorAll("label")].filter((l) => l.querySelector(".quebra-larga")).map((l) => {
+              const copia = l.cloneNode(true);
+              copia.querySelectorAll("br").forEach((br) => br.replaceWith(" "));
+              l.after(copia);
+              const dif = l.getBoundingClientRect().height - copia.getBoundingClientRect().height;
+              copia.remove();
+              return dif;
+            }),
+            form: caixa(document.querySelector("main")),
+            cartao: caixa(document.querySelector("aside.card")),
+            rolagem: document.documentElement.scrollWidth - document.documentElement.clientWidth
+          };
+        });
+        testInfo.annotations.push({ type: `medidas ${largura}`, description: JSON.stringify(m) });
+        for (const c of m.campos) {
+          expect(Math.abs(c.esquerda - m.base.esquerda)).toBeLessThanOrEqual(1);
+          expect(Math.abs(c.largura - m.base.largura)).toBeLessThanOrEqual(1);
+        }
+        /* Um embaixo do outro, com o mesmo espaço entre todos os campos do mesmo fieldset (dentro do par e entre pares) */
+        const espacos = [];
+        for (let i = 1; i < m.campos.length; i += 1) {
+          const e = m.campos[i].rotulo.topo - m.campos[i - 1].base;
+          expect(e).toBeGreaterThanOrEqual(12);
+          if (m.campos[i].grupo === m.campos[i - 1].grupo) espacos.push(e);
+        }
+        expect(Math.max(...espacos) - Math.min(...espacos)).toBeLessThanOrEqual(2);
+        /* Sem pares, a quebra dos rótulos não cria linha */
+        expect(m.quebras).toHaveLength(rota === "/profile" ? 5 : 2);
+        for (const d of m.quebras) expect(Math.abs(d)).toBeLessThanOrEqual(1);
+        const lado = rota === "/profile" ? m.form.esquerda >= m.cartao.direita : m.cartao.esquerda >= m.form.direita;
+        expect(lado).toBe(true);
+        expect(m.rolagem).toBeLessThanOrEqual(0);
       }
-      expect(Math.max(...espacos) - Math.min(...espacos)).toBeLessThanOrEqual(2);
-      /* Sem pares, a quebra dos rótulos não cria linha */
-      expect(m.quebras).toHaveLength(rota === "/job" ? 2 : 5);
-      for (const d of m.quebras) expect(Math.abs(d)).toBeLessThanOrEqual(1);
-      const lado = rota === "/job" ? m.cartao.esquerda >= m.form.direita : m.form.esquerda >= m.cartao.direita;
-      expect(lado).toBe(true);
-      expect(m.rolagem).toBeLessThanOrEqual(0);
-    }
-  });
+    });
+  }
 }
 /* Fonte no celular (#47): campos com 16 px (menos que isso faz o iPhone dar zoom ao tocar) e rótulos com 14 px.
    A hierarquia não inverte (R19 de UX/UI do #48): o valor do projeto e o título com 16 px; ajudas, erros e botões com 14 */
