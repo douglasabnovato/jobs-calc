@@ -117,6 +117,66 @@ test("novo job no computador com as horas lado a lado e o cartão ao lado", asyn
   expect(Math.abs(m.cartao.top - m.form.top)).toBeLessThan(m.cartao.height);
   expect(Math.abs(m.margem - 8 * m.rem)).toBeLessThanOrEqual(1);
 });
+/* Perfil no celular (#47, nota 1 da UX): o mesmo bloco de 1 coluna do job. Os 7 campos a 100% com a mesma margem,
+   um embaixo do outro, o cartão alinhado ao formulário e campos e Salvar dados com pelo menos 44 px */
+test("perfil em 1 coluna, alinhado e com alvos de 44 px no celular", async ({ page }, testInfo) => {
+  test.skip(page.viewportSize().width > 800, "só no celular");
+  await page.goto("/profile");
+  const m = await page.evaluate(() => {
+    const caixa = (el) => { const r = el.getBoundingClientRect(); return { esquerda: r.left, largura: r.width, altura: r.height, topo: r.top, base: r.bottom }; };
+    return {
+      base: caixa(document.querySelector("form fieldset .separator")),
+      campos: [...document.querySelectorAll("form input:not([type=hidden])")].map((el) => ({ ...caixa(el), rotulo: caixa(document.querySelector(`label[for="${el.id}"]`)) })),
+      cartao: caixa(document.querySelector("aside.card")),
+      botoes: [...document.querySelectorAll("aside .button")].map(caixa),
+      rolagem: document.documentElement.scrollWidth - document.documentElement.clientWidth
+    };
+  });
+  testInfo.annotations.push({ type: "medidas", description: JSON.stringify(m) });
+  expect(m.campos).toHaveLength(7);
+  for (const c of m.campos) {
+    expect(Math.abs(c.esquerda - m.base.esquerda)).toBeLessThanOrEqual(1);
+    expect(Math.abs(c.largura - m.base.largura)).toBeLessThanOrEqual(1);
+    expect(c.altura).toBeGreaterThanOrEqual(44);
+  }
+  const espacos = m.campos.slice(1).map((c, i) => c.rotulo.topo - m.campos[i].base);
+  for (const e of espacos) expect(e).toBeGreaterThanOrEqual(12);
+  /* Ritmo igual no Planejamento (campos 3 a 7): dentro do par e entre pares, o mesmo espaço */
+  const planejamento = espacos.slice(2);
+  expect(Math.max(...planejamento) - Math.min(...planejamento)).toBeLessThanOrEqual(2);
+  expect(Math.abs(m.cartao.esquerda - m.base.esquerda)).toBeLessThanOrEqual(1);
+  expect(Math.abs(m.cartao.largura - m.base.largura)).toBeLessThanOrEqual(1);
+  expect(m.botoes).toHaveLength(1);
+  expect(m.botoes[0].altura).toBeGreaterThanOrEqual(44);
+  expect(m.rolagem).toBeLessThanOrEqual(0);
+});
+test("perfil a 700 px com formulário e cartão em 32rem", async ({ page }) => {
+  test.skip(page.viewportSize().width > 800, "só nos projetos de celular");
+  await page.setViewportSize({ width: 700, height: 900 });
+  await page.goto("/profile");
+  const m = await page.evaluate(() => {
+    const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
+    const largura = (s) => document.querySelector(s).getBoundingClientRect().width;
+    return { limite: 32 * rem, campo: largura("#name"), cartao: largura("aside.card") };
+  });
+  expect(m.campo).toBeLessThanOrEqual(m.limite + 1);
+  expect(Math.abs(m.cartao - m.campo)).toBeLessThanOrEqual(1);
+});
+/* No computador o perfil não muda: campos em pares lado a lado e o cartão à esquerda do formulário, com a margem de 8rem */
+test("perfil no computador com os campos em pares e o cartão ao lado", async ({ page }) => {
+  test.skip(page.viewportSize().width <= 800, "só no computador");
+  await page.goto("/profile");
+  const m = await page.evaluate(() => {
+    const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
+    const r = (s) => document.querySelector(s).getBoundingClientRect();
+    return { rem, nome: r("#name"), foto: r("#avatar"), form: r("main"), cartao: r("aside.card"), margem: parseFloat(getComputedStyle(document.querySelector("aside.card")).marginRight) };
+  });
+  expect(Math.abs(m.nome.top - m.foto.top)).toBeLessThanOrEqual(1);
+  expect(m.foto.left).toBeGreaterThan(m.nome.right);
+  expect(m.form.left).toBeGreaterThanOrEqual(m.cartao.right);
+  expect(Math.abs(m.cartao.top - m.form.top)).toBeLessThan(m.cartao.height);
+  expect(Math.abs(m.margem - 8 * m.rem)).toBeLessThanOrEqual(1);
+});
 /* Fonte no celular (#47): campos com 16 px (menos que isso faz o iPhone dar zoom ao tocar) e rótulos com 14 px.
    A hierarquia não inverte (R19 de UX/UI do #48): o valor do projeto e o título com 16 px; ajudas, erros e botões com 14 */
 for (const rota of ["/job", "/job/:id", "/profile"]) {
