@@ -76,8 +76,13 @@ input {
     font-size: 14px;
   }
 
-  aside.card p {
+  aside.card p,
+  dialog.modal p {
     font-size: 16px;
+  }
+
+  aside.card p.hours-month {
+    font-size: 14px;
   }
 
   p.hint,

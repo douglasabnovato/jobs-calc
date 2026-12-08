@@ -131,7 +131,7 @@ for (const rota of ["/job", "/job/:id", "/profile"]) {
     }
     const tamanhos = await page.evaluate(() => {
       const px = (s) => [...document.querySelectorAll(s)].map((el) => parseFloat(getComputedStyle(el).fontSize));
-      return { campos: px("input:not([type=hidden])"), rotulos: px("label"), valor: px("aside.card p"), titulo: px(".page-header.inner h1"), apoio: px("p.hint, p.hours-month, p.field-error, .button") };
+      return { campos: px("input:not([type=hidden])"), rotulos: px("label"), valor: px("aside.card p:not(.hours-month), dialog.modal p"), titulo: px(".page-header.inner h1"), apoio: px("p.hint, p.hours-month, p.field-error, .button") };
     });
     expect(tamanhos.campos.length).toBeGreaterThan(0);
     expect(tamanhos.rotulos.length).toBeGreaterThan(0);
