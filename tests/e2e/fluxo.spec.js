@@ -80,5 +80,15 @@ test("Esc fecha a confirmação e o foco volta ao botão de excluir", async ({ p
   await page.getByRole("dialog").getByRole("button", { name: "Cancelar" }).click();
   await expect(page.getByRole("dialog")).toBeHidden();
   await expect(page.locator("li.card", { hasText: nome })).toHaveCount(1);
+
+  /* Aberto por um clique que não dá foco ao botão, como no Safari: o foco volta mesmo assim (R19 de QA do #45) */
+  await excluir.evaluate((botao) => {
+    botao.blur();
+    botao.click();
+  });
+  await expect(page.getByRole("dialog")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog")).toBeHidden();
+  await expect(excluir).toBeFocused();
 });
 /* Fim de fluxo.spec.js */

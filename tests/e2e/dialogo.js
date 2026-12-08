@@ -10,7 +10,7 @@ async function fundoInerte(page) {
   /* Centralizado na janela, como o modal feito à mão: o reset global de margin já o jogou no canto (#30) */
   const centro = await dialogo.evaluate((d) => { const c = d.getBoundingClientRect(); return [c.left + c.width / 2 - innerWidth / 2, c.top + c.height / 2 - innerHeight / 2]; });
   expect(centro.map((v) => Math.abs(v) <= 2), "o diálogo fica no centro da janela").toEqual([true, true]);
-  expect(await page.evaluate(cliqueNoCabecalho), "o clique no cabeçalho cai no fundo do diálogo").toBe("dialog");
+  expect(await page.evaluate(cliqueNoCanto), "o clique no canto da janela cai no fundo do diálogo").toBe("dialog");
   for (let i = 0; i < 3; i++) {
     await page.keyboard.press("Tab");
     const fundo = await page.evaluate(() => Boolean(document.activeElement.closest("body > header, body > .container")));
@@ -19,17 +19,16 @@ async function fundoInerte(page) {
   await expect(dialogo.getByRole("button", { name: "Cancelar" })).toBeFocused();
 }
 
-/* Com o diálogo fechado, o cabeçalho volta a receber o clique */
+/* Com o diálogo fechado, a página volta a receber o clique */
 async function fundoLivre(page) {
-  expect(await page.evaluate(cliqueNoCabecalho), "o cabeçalho volta a receber o clique").toBe("header");
+  expect(await page.evaluate(cliqueNoCanto), "a página volta a receber o clique").toBe("página");
 }
 
-/* O que fica sob um ponto do cabeçalho: o diálogo (com o fundo dele) ou o próprio cabeçalho */
-function cliqueNoCabecalho() {
-  const caixa = document.querySelector("body > header").getBoundingClientRect();
-  const el = document.elementFromPoint(caixa.left + 10, caixa.top + 10);
-  if (el && el.closest("dialog")) return "dialog";
-  return el && el.closest("body > header") ? "header" : String(el && el.tagName);
+/* O que fica no ponto (5, 5) da janela: o diálogo (com o fundo dele) ou a página.
+   Um ponto fixo da janela vale também com a página rolada (R19 de QA do #45) */
+function cliqueNoCanto() {
+  const el = document.elementFromPoint(5, 5);
+  return el && el.closest("dialog") ? "dialog" : "página";
 }
 
 module.exports = { fundoInerte, fundoLivre };
