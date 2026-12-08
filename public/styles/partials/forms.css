@@ -64,7 +64,9 @@ input {
 
 /* Celular (#47, opção A): a escala do main.css deixa a raiz em ~10 px até 590 px e 12 px até 700.
    Campos com menos de 16 px fazem o iPhone dar zoom ao tocar, e rótulos de 10 px são difíceis de ler.
-   Aqui sobem só campos e rótulos; o resto do texto segue a escala, que é decisão do responsável (opção B) */
+   Aqui sobem campos e rótulos e, para a hierarquia não inverter (R19 de UX/UI do #48), o valor do projeto,
+   as ajudas, os botões e o título do cabeçalho. O resto segue a escala, que é decisão do responsável (opção B).
+   Os seletores têm a especificidade das regras das páginas, que carregam depois deste arquivo */
 @media (max-width: 800px) {
   input {
     font-size: 16px;
@@ -72,5 +74,21 @@ input {
 
   label {
     font-size: 14px;
+  }
+
+  aside.card p {
+    font-size: 16px;
+  }
+
+  p.hint,
+  p.field-error,
+  p.hours-month,
+  .button,
+  button.button {
+    font-size: 14px;
+  }
+
+  .page-header.inner h1 {
+    font-size: 16px;
   }
 }

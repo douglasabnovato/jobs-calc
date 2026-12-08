@@ -117,19 +117,23 @@ test("novo job no computador com as horas lado a lado e o cartão ao lado", asyn
   expect(Math.abs(m.cartao.top - m.form.top)).toBeLessThan(m.cartao.height);
   expect(Math.abs(m.margem - 8 * m.rem)).toBeLessThanOrEqual(1);
 });
-/* Fonte no celular (#47): campos com 16 px (menos que isso faz o iPhone dar zoom ao tocar) e rótulos com 14 px */
+/* Fonte no celular (#47): campos com 16 px (menos que isso faz o iPhone dar zoom ao tocar) e rótulos com 14 px.
+   A hierarquia não inverte (R19 de UX/UI do #48): o valor do projeto e o título com 16 px; ajudas, erros e botões com 14 */
 for (const rota of ["/job", "/profile"]) {
   test(`campos com 16 px e rótulos com 14 px no celular em ${rota}`, async ({ page }) => {
     test.skip(page.viewportSize().width > 800, "só no celular");
     await page.goto(rota);
     const tamanhos = await page.evaluate(() => {
       const px = (s) => [...document.querySelectorAll(s)].map((el) => parseFloat(getComputedStyle(el).fontSize));
-      return { campos: px("input:not([type=hidden])"), rotulos: px("label") };
+      return { campos: px("input:not([type=hidden])"), rotulos: px("label"), valor: px("aside.card p"), titulo: px(".page-header.inner h1"), apoio: px("p.hint, p.hours-month, p.field-error, .button") };
     });
     expect(tamanhos.campos.length).toBeGreaterThan(0);
     expect(tamanhos.rotulos.length).toBeGreaterThan(0);
     expect(Math.min(...tamanhos.campos)).toBeGreaterThanOrEqual(16);
     expect(Math.min(...tamanhos.rotulos)).toBeGreaterThanOrEqual(14);
+    for (const grupo of ["valor", "titulo", "apoio"]) expect(tamanhos[grupo].length).toBeGreaterThan(0);
+    expect(Math.min(...tamanhos.valor, ...tamanhos.titulo)).toBeGreaterThanOrEqual(16);
+    expect(Math.min(...tamanhos.apoio)).toBeGreaterThanOrEqual(14);
   });
 }
 /* Fim de axe.spec.js */
