@@ -65,3 +65,11 @@ aside .button + .button {
     height: 44px;
   }
 }
+
+/* De 600 a 800 px, os campos não esticam a 700 px: formulário e cartão param em 32rem, juntos (R19 de UX/UI) */
+@media (min-width: 600px) and (max-width: 800px) {
+  main,
+  aside.card {
+    max-width: 32rem;
+  }
+}

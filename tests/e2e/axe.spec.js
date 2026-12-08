@@ -87,4 +87,17 @@ for (const tela of ["novo", "edição"]) {
     expect(Math.min(...m.botoes.map((b) => b.largura))).toBeGreaterThanOrEqual(44);
   });
 }
+/* Tablet (R19 de UX/UI do #46): de 600 a 800 px, os campos não esticam; formulário e cartão param juntos em 32rem */
+test("novo job a 700 px com formulário e cartão em 32rem", async ({ page }) => {
+  test.skip(page.viewportSize().width > 800, "só nos projetos de celular");
+  await page.setViewportSize({ width: 700, height: 900 });
+  await page.goto("/job");
+  const m = await page.evaluate(() => {
+    const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
+    const largura = (s) => document.querySelector(s).getBoundingClientRect().width;
+    return { limite: 32 * rem, campo: largura("#name"), cartao: largura("aside.card") };
+  });
+  expect(m.campo).toBeLessThanOrEqual(m.limite + 1);
+  expect(Math.abs(m.cartao - m.campo)).toBeLessThanOrEqual(1);
+});
 /* Fim de axe.spec.js */
