@@ -31,3 +31,45 @@ aside .button + .button {
   width: 3rem;
   height: 3rem;
 }
+
+/* Celular (#44): o formulário vira 1 coluna, com os campos a 100% e uma margem só à esquerda.
+   Fica no fim deste arquivo porque ele carrega depois do main.css: lá o aside.card já ia a 100%,
+   mas a regra de cima (22rem e margin-left 8rem) ganhava e deslocava o cartão do valor */
+@media (max-width: 800px) {
+  aside.card {
+    width: 100%;
+    margin: 0 0 2rem;
+  }
+
+  .input-wrapper {
+    width: 100%;
+  }
+
+  form .input-group .input-wrapper + .input-wrapper {
+    margin-left: 0;
+    margin-top: 1.5rem;
+  }
+
+  /* Alvos de toque de pelo menos 44 px: campos, Salvar e Excluir */
+  input {
+    min-height: 44px;
+    box-sizing: border-box;
+  }
+
+  aside .button {
+    min-height: 44px;
+  }
+
+  aside .button + .button {
+    width: 44px;
+    height: 44px;
+  }
+}
+
+/* De 600 a 800 px, os campos não esticam a 700 px: formulário e cartão param em 32rem, juntos (R19 de UX/UI) */
+@media (min-width: 600px) and (max-width: 800px) {
+  main,
+  aside.card {
+    max-width: 32rem;
+  }
+}

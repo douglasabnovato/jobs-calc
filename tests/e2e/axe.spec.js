@@ -50,4 +50,71 @@ test("botão Adicionar novo job com pelo menos 44 px de altura", async ({ page }
   const caixa = await page.getByRole("link", { name: "Adicionar novo job" }).boundingBox();
   expect(caixa.height).toBeGreaterThanOrEqual(44);
 });
+/* Celular (#44): em /job e /job/:id, 1 coluna com os campos a 100% e a mesma margem à esquerda, o cartão do valor
+   alinhado ao formulário e campos, Salvar e Excluir com pelo menos 44 px. No computador o desenho não muda: o teste não roda */
+for (const tela of ["novo", "edição"]) {
+  test(`${tela} do job em 1 coluna, alinhado e com alvos de 44 px no celular`, async ({ page, baseURL }, testInfo) => {
+    test.skip(page.viewportSize().width > 800, "só no celular");
+    if (tela === "edição") {
+      await criarJob(page, baseURL, "Site da padaria com um nome bem comprido");
+      await page.goto("/");
+      await page.getByRole("link", { name: /Editar/ }).first().click();
+      await expect(page).toHaveURL(/\/job\/\d+$/);
+    } else {
+      await page.goto("/job");
+    }
+    const m = await page.evaluate(() => {
+      const caixa = (el) => { const r = el.getBoundingClientRect(); return { esquerda: r.left, largura: r.width, altura: r.height, topo: r.top, base: r.bottom }; };
+      const conteudo = document.querySelector("form fieldset .separator");
+      return {
+        base: caixa(conteudo),
+        campos: [...document.querySelectorAll("form input:not([type=hidden])")].map((el) => ({ ...caixa(el), rotulo: caixa(document.querySelector(`label[for="${el.id}"]`)) })),
+        cartao: caixa(document.querySelector("aside.card")),
+        botoes: [...document.querySelectorAll("aside .button")].map(caixa)
+      };
+    });
+    testInfo.annotations.push({ type: "medidas", description: JSON.stringify(m) });
+    expect(m.campos).toHaveLength(3);
+    for (const c of m.campos) {
+      expect(Math.abs(c.esquerda - m.base.esquerda)).toBeLessThanOrEqual(1);
+      expect(Math.abs(c.largura - m.base.largura)).toBeLessThanOrEqual(1);
+      expect(c.altura).toBeGreaterThanOrEqual(44);
+    }
+    /* Um campo embaixo do outro, com espaço entre eles (R19 de QA) */
+    for (let i = 1; i < m.campos.length; i += 1) expect(m.campos[i].rotulo.topo - m.campos[i - 1].base).toBeGreaterThanOrEqual(12);
+    expect(Math.abs(m.cartao.esquerda - m.base.esquerda)).toBeLessThanOrEqual(1);
+    expect(Math.abs(m.cartao.largura - m.base.largura)).toBeLessThanOrEqual(1);
+    expect(m.botoes).toHaveLength(2);
+    for (const b of m.botoes) expect(b.altura).toBeGreaterThanOrEqual(44);
+    expect(Math.min(...m.botoes.map((b) => b.largura))).toBeGreaterThanOrEqual(44);
+  });
+}
+/* Tablet (R19 de UX/UI do #46): de 600 a 800 px, os campos não esticam; formulário e cartão param juntos em 32rem */
+test("novo job a 700 px com formulário e cartão em 32rem", async ({ page }) => {
+  test.skip(page.viewportSize().width > 800, "só nos projetos de celular");
+  await page.setViewportSize({ width: 700, height: 900 });
+  await page.goto("/job");
+  const m = await page.evaluate(() => {
+    const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
+    const largura = (s) => document.querySelector(s).getBoundingClientRect().width;
+    return { limite: 32 * rem, campo: largura("#name"), cartao: largura("aside.card") };
+  });
+  expect(m.campo).toBeLessThanOrEqual(m.limite + 1);
+  expect(Math.abs(m.cartao - m.campo)).toBeLessThanOrEqual(1);
+});
+/* No computador o desenho não muda (R19 de QA): horas lado a lado e o cartão à direita do formulário, com a margem de 8rem */
+test("novo job no computador com as horas lado a lado e o cartão ao lado", async ({ page }) => {
+  test.skip(page.viewportSize().width <= 800, "só no computador");
+  await page.goto("/job");
+  const m = await page.evaluate(() => {
+    const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
+    const r = (s) => document.querySelector(s).getBoundingClientRect();
+    return { rem, diario: r("#daily-hours"), total: r("#total-hours"), form: r("main"), cartao: r("aside.card"), margem: parseFloat(getComputedStyle(document.querySelector("aside.card")).marginLeft) };
+  });
+  expect(Math.abs(m.diario.top - m.total.top)).toBeLessThanOrEqual(1);
+  expect(m.total.left).toBeGreaterThan(m.diario.right);
+  expect(m.cartao.left).toBeGreaterThanOrEqual(m.form.right);
+  expect(Math.abs(m.cartao.top - m.form.top)).toBeLessThan(m.cartao.height);
+  expect(Math.abs(m.margem - 8 * m.rem)).toBeLessThanOrEqual(1);
+});
 /* Fim de axe.spec.js */
