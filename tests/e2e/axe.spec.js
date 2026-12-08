@@ -203,6 +203,27 @@ test("perfil com Salvar dados depois dos campos, na tela do celular e no Tab", a
     }
   }
 });
+/* Rótulos com quebra (#47, R19 de UX/UI do #49): no celular a quebra não cria linha (a frase quebra pela largura);
+   no computador o rótulo segue em 2 linhas, que alinham os campos dos pares */
+for (const rota of ["/job", "/profile"]) {
+  test(`rótulos de ${rota} sem quebra forçada no celular e em 2 linhas no computador`, async ({ page }) => {
+    await page.goto(rota);
+    await page.evaluate(() => document.fonts.ready);
+    const m = await page.evaluate(() => [...document.querySelectorAll("label")].filter((l) => l.querySelector(".quebra-larga")).map((l) => {
+      const copia = l.cloneNode(true);
+      copia.querySelectorAll("br").forEach((br) => br.replaceWith(" "));
+      l.after(copia);
+      const r = { altura: l.getBoundingClientRect().height, semQuebra: copia.getBoundingClientRect().height, linha: parseFloat(getComputedStyle(l).lineHeight) || parseFloat(getComputedStyle(l).fontSize) * 1.2 };
+      copia.remove();
+      return r;
+    }));
+    expect(m).toHaveLength(rota === "/job" ? 2 : 5);
+    for (const r of m) {
+      if (page.viewportSize().width <= 800) expect(Math.abs(r.altura - r.semQuebra)).toBeLessThanOrEqual(1);
+      else expect(r.altura).toBeGreaterThanOrEqual(r.linha * 1.8);
+    }
+  });
+}
 /* Fonte no celular (#47): campos com 16 px (menos que isso faz o iPhone dar zoom ao tocar) e rótulos com 14 px.
    A hierarquia não inverte (R19 de UX/UI do #48): o valor do projeto e o título com 16 px; ajudas, erros e botões com 14 */
 for (const rota of ["/job", "/job/:id", "/profile"]) {

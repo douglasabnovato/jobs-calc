@@ -14,8 +14,8 @@
           <% if (Object.keys(errors).length) { %><p class="form-alert" role="alert">Revise os campos destacados.</p><% } %>
           <%- include('parts/field', { name: 'name', label: 'Nome do job', type: 'text', value: form.name || '', required: true, error: errors.name }) %>
           <div class="input-group">
-            <%- include('parts/field', { name: 'daily-hours', label: 'Quantas horas <br/>por dia vai dedicar ao job?', type: 'text', inputmode: 'decimal', value: form['daily-hours'] || '', required: true, error: errors['daily-hours'] }) %>
-            <%- include('parts/field', { name: 'total-hours', label: 'Estimativa de <br/>horas para esse job?', type: 'text', inputmode: 'decimal', value: form['total-hours'] || '', required: true, error: errors['total-hours'] }) %>
+            <%- include('parts/field', { name: 'daily-hours', label: 'Quantas horas <br class="quebra-larga">por dia vai dedicar ao job?', type: 'text', inputmode: 'decimal', value: form['daily-hours'] || '', required: true, error: errors['daily-hours'] }) %>
+            <%- include('parts/field', { name: 'total-hours', label: 'Estimativa de <br class="quebra-larga">horas para esse job?', type: 'text', inputmode: 'decimal', value: form['total-hours'] || '', required: true, error: errors['total-hours'] }) %>
           </div>
         </fieldset>
       </form>

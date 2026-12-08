@@ -123,3 +123,11 @@ input {
     font-size: 16px;
   }
 }
+
+/* Rótulos em 2 linhas (#47, R19 de UX/UI do #49): no computador, a quebra alinha os campos dos pares;
+   com o campo a 100% no celular, ela cortava a frase no meio ("Quanto eu / quero ganhar por mês?") */
+@media (max-width: 800px) {
+  .quebra-larga {
+    display: none;
+  }
+}
