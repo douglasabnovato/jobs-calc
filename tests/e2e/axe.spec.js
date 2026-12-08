@@ -117,4 +117,65 @@ test("novo job no computador com as horas lado a lado e o cartão ao lado", asyn
   expect(Math.abs(m.cartao.top - m.form.top)).toBeLessThan(m.cartao.height);
   expect(Math.abs(m.margem - 8 * m.rem)).toBeLessThanOrEqual(1);
 });
+/* Fonte no celular (#47): campos com 16 px (menos que isso faz o iPhone dar zoom ao tocar) e rótulos com 14 px.
+   A hierarquia não inverte (R19 de UX/UI do #48): o valor do projeto e o título com 16 px; ajudas, erros e botões com 14 */
+for (const rota of ["/job", "/job/:id", "/profile"]) {
+  test(`campos com 16 px e rótulos com 14 px no celular em ${rota}`, async ({ page, baseURL }) => {
+    test.skip(page.viewportSize().width > 800, "só no celular");
+    if (rota === "/job/:id") {
+      await criarJob(page, baseURL, "Job para medir a fonte");
+      await page.goto("/");
+      await page.getByRole("link", { name: /Editar/ }).first().click();
+    } else {
+      await page.goto(rota);
+    }
+    const tamanhos = await page.evaluate(() => {
+      const px = (s) => [...document.querySelectorAll(s)].map((el) => parseFloat(getComputedStyle(el).fontSize));
+      return { campos: px("input:not([type=hidden])"), rotulos: px("label"), valor: px("aside.card p:not(.hours-month), dialog.modal p"), titulo: px(".page-header.inner h1"), apoio: px("p.hint, p.hours-month, p.field-error, .button"), horas: px("p.hours-month") };
+    });
+    expect(tamanhos.campos.length).toBeGreaterThan(0);
+    expect(tamanhos.rotulos.length).toBeGreaterThan(0);
+    expect(Math.min(...tamanhos.campos)).toBeGreaterThanOrEqual(16);
+    expect(Math.min(...tamanhos.rotulos)).toBeGreaterThanOrEqual(14);
+    for (const grupo of ["valor", "titulo", "apoio"]) expect(tamanhos[grupo].length).toBeGreaterThan(0);
+    expect(Math.min(...tamanhos.valor, ...tamanhos.titulo)).toBeGreaterThanOrEqual(16);
+    expect(Math.min(...tamanhos.apoio)).toBeGreaterThanOrEqual(14);
+    /* A base de horas do perfil é uma ajuda: 14 px, abaixo do valor do cartão (16) */
+    for (const h of tamanhos.horas) expect(h).toBe(14);
+  });
+}
+/* As regras valem até o limite de 800 px, e não só nas larguras dos projetos (R19 de QA); com toque, o campo segue com 16 px acima disso */
+test("fonte dos campos a 800 px e numa tela de toque de 900 px", async ({ page }) => {
+  test.skip(page.viewportSize().width > 800, "só nos projetos de celular, que têm toque");
+  for (const largura of [800, 900]) {
+    await page.setViewportSize({ width: largura, height: 900 });
+    await page.goto("/job");
+    const t = await page.evaluate(() => ({ campo: parseFloat(getComputedStyle(document.querySelector("#name")).fontSize), rotulo: parseFloat(getComputedStyle(document.querySelector("label")).fontSize) }));
+    expect(t.campo).toBeGreaterThanOrEqual(16);
+    if (largura === 800) expect(t.rotulo).toBeGreaterThanOrEqual(14);
+  }
+});
+/* Com mouse, acima de 800 px, o campo segue a escala (14 px a 900 px): a regra dos 16 px é só para toque (R19 de QA) */
+test("campo com a fonte da escala a 900 px no computador", async ({ page }) => {
+  test.skip(page.viewportSize().width <= 800, "só no computador, sem toque");
+  await page.setViewportSize({ width: 900, height: 900 });
+  await page.goto("/job");
+  const campo = await page.evaluate(() => parseFloat(getComputedStyle(document.querySelector("#name")).fontSize));
+  expect(campo).toBeLessThan(16);
+});
+/* Diálogo de exclusão no celular (R19 de UX/UI do #48): Cancelar e Excluir com 44 px e sem encostar um no outro */
+test("botões do diálogo de exclusão com 44 px e separados no celular", async ({ page, baseURL }) => {
+  test.skip(page.viewportSize().width > 800, "só no celular");
+  await criarJob(page, baseURL, "Job para o diálogo");
+  await page.goto("/");
+  await page.getByRole("link", { name: /Editar/ }).first().click();
+  await page.locator(".open-modal").click();
+  await expect(page.getByRole("dialog")).toBeVisible();
+  const [a, b] = await page.locator("dialog.modal footer button").evaluateAll((els) => els.map((el) => { const r = el.getBoundingClientRect(); return { top: r.top, bottom: r.bottom, left: r.left, right: r.right, height: r.height }; }));
+  expect(a.height).toBeGreaterThanOrEqual(44);
+  expect(b.height).toBeGreaterThanOrEqual(44);
+  const lado = Math.max(b.left - a.right, a.left - b.right);
+  const vertical = Math.max(b.top - a.bottom, a.top - b.bottom);
+  expect(Math.max(lado, vertical)).toBeGreaterThanOrEqual(8);
+});
 /* Fim de axe.spec.js */
