@@ -64,11 +64,11 @@ for (const tela of ["novo", "edição"]) {
       await page.goto("/job");
     }
     const m = await page.evaluate(() => {
-      const caixa = (el) => { const r = el.getBoundingClientRect(); return { esquerda: r.left, largura: r.width, altura: r.height }; };
+      const caixa = (el) => { const r = el.getBoundingClientRect(); return { esquerda: r.left, largura: r.width, altura: r.height, topo: r.top, base: r.bottom }; };
       const conteudo = document.querySelector("form fieldset .separator");
       return {
         base: caixa(conteudo),
-        campos: [...document.querySelectorAll("form input:not([type=hidden])")].map(caixa),
+        campos: [...document.querySelectorAll("form input:not([type=hidden])")].map((el) => ({ ...caixa(el), rotulo: caixa(document.querySelector(`label[for="${el.id}"]`)) })),
         cartao: caixa(document.querySelector("aside.card")),
         botoes: [...document.querySelectorAll("aside .button")].map(caixa)
       };
@@ -80,6 +80,8 @@ for (const tela of ["novo", "edição"]) {
       expect(Math.abs(c.largura - m.base.largura)).toBeLessThanOrEqual(1);
       expect(c.altura).toBeGreaterThanOrEqual(44);
     }
+    /* Um campo embaixo do outro, com espaço entre eles (R19 de QA) */
+    for (let i = 1; i < m.campos.length; i += 1) expect(m.campos[i].rotulo.topo - m.campos[i - 1].base).toBeGreaterThanOrEqual(12);
     expect(Math.abs(m.cartao.esquerda - m.base.esquerda)).toBeLessThanOrEqual(1);
     expect(Math.abs(m.cartao.largura - m.base.largura)).toBeLessThanOrEqual(1);
     expect(m.botoes).toHaveLength(2);
@@ -99,5 +101,20 @@ test("novo job a 700 px com formulário e cartão em 32rem", async ({ page }) =>
   });
   expect(m.campo).toBeLessThanOrEqual(m.limite + 1);
   expect(Math.abs(m.cartao - m.campo)).toBeLessThanOrEqual(1);
+});
+/* No computador o desenho não muda (R19 de QA): horas lado a lado e o cartão à direita do formulário, com a margem de 8rem */
+test("novo job no computador com as horas lado a lado e o cartão ao lado", async ({ page }) => {
+  test.skip(page.viewportSize().width <= 800, "só no computador");
+  await page.goto("/job");
+  const m = await page.evaluate(() => {
+    const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
+    const r = (s) => document.querySelector(s).getBoundingClientRect();
+    return { rem, diario: r("#daily-hours"), total: r("#total-hours"), form: r("main"), cartao: r("aside.card"), margem: parseFloat(getComputedStyle(document.querySelector("aside.card")).marginLeft) };
+  });
+  expect(Math.abs(m.diario.top - m.total.top)).toBeLessThanOrEqual(1);
+  expect(m.total.left).toBeGreaterThan(m.diario.right);
+  expect(m.cartao.left).toBeGreaterThanOrEqual(m.form.right);
+  expect(Math.abs(m.cartao.top - m.form.top)).toBeLessThan(m.cartao.height);
+  expect(Math.abs(m.margem - 8 * m.rem)).toBeLessThanOrEqual(1);
 });
 /* Fim de axe.spec.js */
