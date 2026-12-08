@@ -1,27 +1,14 @@
-.modal-wrapper {
-  visibility: hidden;
-  opacity: 0;
-}
-
-.modal-wrapper.on {
-  height: 100vh;
-  width: 100vw;
-
-  position: fixed;
-  top: 0;
-  left: 0;
-
+/* <dialog> nativo (#30): o navegador centraliza e põe o fundo escuro no ::backdrop */
+.modal::backdrop {
   background: rgba(0, 0, 0, 0.8);
-
-  display: flex;
-  justify-content: center;
-  align-items: center;
-
-  visibility: visible;
-  opacity: 1;
 }
 
 .modal {
+  /* O reset global (* { margin: 0 }) tira o margin: auto que centraliza o <dialog> */
+  margin: auto;
+  border: 0;
+  /* Sem borda, o contorno some no modo de alto contraste; o outline transparente vira a cor do sistema ali (R19 de UX/UI do #45) */
+  outline: 1px solid transparent;
   background: #F0F2F5;
 
   border-radius: 0.313rem;

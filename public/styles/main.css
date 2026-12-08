@@ -122,7 +122,6 @@ a {
 .hint { margin-top: .5rem; font-size: .875rem; color: var(--color-card-content); }
 .empty { color: var(--color-card-content); text-align: center; padding: 3rem 0; }
 ul.cards { list-style: none; padding: 0; }
-.modal-wrapper[hidden] { display: none; }
 .error-page { padding: 4rem 0; text-align: center; color: var(--color-card-content); }
 .error-page .button { display: inline-flex; margin-top: 2rem; }
 button.button { cursor: pointer; border: 0; font: inherit; }
