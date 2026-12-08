@@ -194,6 +194,14 @@ test("perfil com Salvar dados depois dos campos, na tela do celular e no Tab", a
   await page.locator("#billable-percent").focus();
   await page.keyboard.press("Tab");
   await expect(page.getByRole("button", { name: "Salvar dados" })).toBeFocused();
+  /* No computador, o cartão à esquerda já a partir de 801 px, a 1ª largura sem o bloco do celular (R19 de QA do #50) */
+  if (!celular) {
+    for (const largura of [801, 1280]) {
+      await page.setViewportSize({ width: largura, height: 900 });
+      const lado = await page.evaluate(() => document.querySelector("main").getBoundingClientRect().left >= document.querySelector("aside.card").getBoundingClientRect().right);
+      expect(lado).toBe(true);
+    }
+  }
 });
 /* Fonte no celular (#47): campos com 16 px (menos que isso faz o iPhone dar zoom ao tocar) e rótulos com 14 px.
    A hierarquia não inverte (R19 de UX/UI do #48): o valor do projeto e o título com 16 px; ajudas, erros e botões com 14 */

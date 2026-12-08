@@ -8,7 +8,7 @@
   <% const f = form || { name: profile.name, avatar: profile.avatar, 'monthly-budget': (profile.monthlyBudgetCents / 100).toFixed(2).replace('.', ','), 'hours-per-day': String(profile.hoursPerDay).replace('.', ','), 'days-per-week': profile.daysPerWeek, 'vacation-per-year': profile.vacationPerYear, 'billable-percent': profile.billablePercent }; %>
   <div class="container animate-up delay-2">
     <main>
-      <% if (flash) { %><p class="flash" role="status">Perfil salvo. O valor da hora foi recalculado.</p><% } %>
+      <% if (flash) { %><p class="flash" role="status">Perfil salvo. O valor da sua hora agora é <%= formatBRL(hourCents) %>.</p><% } %>
       <form id="form-profile" method="post" action="/profile" novalidate>
         <fieldset>
           <legend>Dados do perfil</legend>
