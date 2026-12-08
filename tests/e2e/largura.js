@@ -20,10 +20,11 @@ async function semRolagemLateral(page, tela) {
       janela: raiz.clientWidth,
       largos: todos.filter((el) => el.getBoundingClientRect().right > raiz.clientWidth + 1 && !dentroDeRolavel(el)).map(nome).slice(0, 5),
       /* Ficam fora: caixas de 1 px (texto só para leitor de tela), reticências de propósito
-         (text-overflow: ellipsis) e elementos substituídos, como a imagem quebrada que mostra o alt (R19 do #41) */
+         (text-overflow: ellipsis) e elementos substituídos, como a imagem quebrada que mostra o alt (R19 do #41).
+         Campos de formulário também ficam de fora: o texto longo rola dentro do campo, pelo cursor (#42) */
       cortados: todos
         .filter((el) => ["hidden", "clip"].includes(ox(el)) && el.clientWidth > 1 && el.scrollWidth > el.clientWidth + 1)
-        .filter((el) => getComputedStyle(el).textOverflow !== "ellipsis" && !["IMG", "VIDEO", "IFRAME", "SVG", "CANVAS", "svg"].includes(el.tagName))
+        .filter((el) => getComputedStyle(el).textOverflow !== "ellipsis" && !["IMG", "VIDEO", "IFRAME", "SVG", "CANVAS", "svg", "INPUT", "TEXTAREA", "SELECT"].includes(el.tagName))
         .map(nome).slice(0, 5),
       semTeclado: todos.filter((el) => rola(el) && el.scrollWidth > el.clientWidth + 1 && el.tabIndex < 0).map(nome).slice(0, 5),
     };
