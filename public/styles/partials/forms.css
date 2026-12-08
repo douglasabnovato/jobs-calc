@@ -131,3 +131,25 @@ input {
     display: none;
   }
 }
+
+/* De 801 a 1000 px (#47, opção A do Líder): o cartão segue ao lado do formulário, mas cada campo ocupa a
+   largura do formulário, um embaixo do outro. A 801 px, os pares tinham 140 a 159 px, e o rótulo de 3 linhas
+   desalinhava as horas do /job em 18 px. Sem pares, a quebra dos rótulos perde a função e some, como no celular */
+@media (min-width: 801px) and (max-width: 1000px) {
+  .input-wrapper {
+    width: 100%;
+  }
+
+  form .input-group {
+    flex-wrap: wrap;
+  }
+
+  form .input-group .input-wrapper + .input-wrapper {
+    margin-left: 0;
+    margin-top: 1.5rem;
+  }
+
+  .quebra-larga {
+    display: none;
+  }
+}
