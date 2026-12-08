@@ -119,10 +119,16 @@ test("novo job no computador com as horas lado a lado e o cartão ao lado", asyn
 });
 /* Fonte no celular (#47): campos com 16 px (menos que isso faz o iPhone dar zoom ao tocar) e rótulos com 14 px.
    A hierarquia não inverte (R19 de UX/UI do #48): o valor do projeto e o título com 16 px; ajudas, erros e botões com 14 */
-for (const rota of ["/job", "/profile"]) {
-  test(`campos com 16 px e rótulos com 14 px no celular em ${rota}`, async ({ page }) => {
+for (const rota of ["/job", "/job/:id", "/profile"]) {
+  test(`campos com 16 px e rótulos com 14 px no celular em ${rota}`, async ({ page, baseURL }) => {
     test.skip(page.viewportSize().width > 800, "só no celular");
-    await page.goto(rota);
+    if (rota === "/job/:id") {
+      await criarJob(page, baseURL, "Job para medir a fonte");
+      await page.goto("/");
+      await page.getByRole("link", { name: /Editar/ }).first().click();
+    } else {
+      await page.goto(rota);
+    }
     const tamanhos = await page.evaluate(() => {
       const px = (s) => [...document.querySelectorAll(s)].map((el) => parseFloat(getComputedStyle(el).fontSize));
       return { campos: px("input:not([type=hidden])"), rotulos: px("label"), valor: px("aside.card p"), titulo: px(".page-header.inner h1"), apoio: px("p.hint, p.hours-month, p.field-error, .button") };
@@ -136,4 +142,15 @@ for (const rota of ["/job", "/profile"]) {
     expect(Math.min(...tamanhos.apoio)).toBeGreaterThanOrEqual(14);
   });
 }
+/* As regras valem até o limite de 800 px, e não só nas larguras dos projetos (R19 de QA); com toque, o campo segue com 16 px acima disso */
+test("fonte dos campos a 800 px e numa tela de toque de 900 px", async ({ page }) => {
+  test.skip(page.viewportSize().width > 800, "só nos projetos de celular, que têm toque");
+  for (const largura of [800, 900]) {
+    await page.setViewportSize({ width: largura, height: 900 });
+    await page.goto("/job");
+    const t = await page.evaluate(() => ({ campo: parseFloat(getComputedStyle(document.querySelector("#name")).fontSize), rotulo: parseFloat(getComputedStyle(document.querySelector("label")).fontSize) }));
+    expect(t.campo).toBeGreaterThanOrEqual(16);
+    if (largura === 800) expect(t.rotulo).toBeGreaterThanOrEqual(14);
+  }
+});
 /* Fim de axe.spec.js */

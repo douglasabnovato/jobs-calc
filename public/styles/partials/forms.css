@@ -84,11 +84,19 @@ input {
   p.field-error,
   p.hours-month,
   .button,
-  button.button {
+  button.button,
+  dialog.modal footer button {
     font-size: 14px;
   }
 
   .page-header.inner h1 {
+    font-size: 16px;
+  }
+}
+
+/* Tela de toque mais larga que 800 px (o iPhone deitado tem de 844 a 932 px): o campo segue com 16 px, sem o zoom (R19 de QA do #48) */
+@media (pointer: coarse) {
+  input {
     font-size: 16px;
   }
 }
