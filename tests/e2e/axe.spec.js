@@ -161,4 +161,19 @@ test("campo com a fonte da escala a 900 px no computador", async ({ page }) => {
   const campo = await page.evaluate(() => parseFloat(getComputedStyle(document.querySelector("#name")).fontSize));
   expect(campo).toBeLessThan(16);
 });
+/* Diálogo de exclusão no celular (R19 de UX/UI do #48): Cancelar e Excluir com 44 px e sem encostar um no outro */
+test("botões do diálogo de exclusão com 44 px e separados no celular", async ({ page, baseURL }) => {
+  test.skip(page.viewportSize().width > 800, "só no celular");
+  await criarJob(page, baseURL, "Job para o diálogo");
+  await page.goto("/");
+  await page.getByRole("link", { name: /Editar/ }).first().click();
+  await page.locator(".open-modal").click();
+  await expect(page.getByRole("dialog")).toBeVisible();
+  const [a, b] = await page.locator("dialog.modal footer button").evaluateAll((els) => els.map((el) => { const r = el.getBoundingClientRect(); return { top: r.top, bottom: r.bottom, left: r.left, right: r.right, height: r.height }; }));
+  expect(a.height).toBeGreaterThanOrEqual(44);
+  expect(b.height).toBeGreaterThanOrEqual(44);
+  const lado = Math.max(b.left - a.right, a.left - b.right);
+  const vertical = Math.max(b.top - a.bottom, a.top - b.bottom);
+  expect(Math.max(lado, vertical)).toBeGreaterThanOrEqual(8);
+});
 /* Fim de axe.spec.js */

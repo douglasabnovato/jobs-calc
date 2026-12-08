@@ -97,6 +97,24 @@ input {
   .page-header.inner h1 {
     font-size: 16px;
   }
+
+  /* Com os botões a 14 px, Cancelar e Excluir empilhavam encostados a 320 px: um toque abaixo do Cancelar excluía
+     (R19 de UX/UI do #48). Espaço entre eles e 44 px de altura */
+  dialog.modal footer {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px; /* em px: com a raiz de 10 px, .75rem daria 7,5 px */
+  }
+
+  dialog.modal footer button {
+    min-height: 44px;
+    padding: 0.5rem 1.5rem;
+  }
+
+  dialog.modal footer button + button {
+    margin-left: 0;
+  }
 }
 
 /* Tela de toque mais larga que 800 px (o iPhone deitado tem de 844 a 932 px): o campo segue com 16 px, sem o zoom (R19 de QA do #48) */
