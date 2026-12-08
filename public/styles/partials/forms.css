@@ -61,3 +61,16 @@ input {
 .input-wrapper{
   width: 50%;
 } 
+
+/* Celular (#47, opção A): a escala do main.css deixa a raiz em ~10 px até 590 px e 12 px até 700.
+   Campos com menos de 16 px fazem o iPhone dar zoom ao tocar, e rótulos de 10 px são difíceis de ler.
+   Aqui sobem só campos e rótulos; o resto do texto segue a escala, que é decisão do responsável (opção B) */
+@media (max-width: 800px) {
+  input {
+    font-size: 16px;
+  }
+
+  label {
+    font-size: 14px;
+  }
+}
