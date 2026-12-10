@@ -61,3 +61,95 @@ input {
 .input-wrapper{
   width: 50%;
 } 
+
+/* Celular (#47, opção A): a escala do main.css deixa a raiz em ~10 px até 590 px e 12 px até 700.
+   Campos com menos de 16 px fazem o iPhone dar zoom ao tocar, e rótulos de 10 px são difíceis de ler.
+   Aqui sobem campos e rótulos e, para a hierarquia não inverter (R19 de UX/UI do #48), o valor do projeto,
+   as ajudas, os botões e o título do cabeçalho. O resto segue a escala, que é decisão do responsável (opção B).
+   Os seletores têm a especificidade das regras das páginas, que carregam depois deste arquivo */
+@media (max-width: 800px) {
+  input {
+    font-size: 16px;
+  }
+
+  label {
+    font-size: 14px;
+  }
+
+  aside.card p,
+  dialog.modal p {
+    font-size: 16px;
+  }
+
+  aside.card p.hours-month {
+    font-size: 14px;
+  }
+
+  p.hint,
+  p.field-error,
+  p.hours-month,
+  .button,
+  button.button,
+  dialog.modal footer button {
+    font-size: 14px;
+  }
+
+  .page-header.inner h1 {
+    font-size: 16px;
+  }
+
+  /* Com os botões a 14 px, Cancelar e Excluir empilhavam encostados a 320 px: um toque abaixo do Cancelar excluía
+     (R19 de UX/UI do #48). Espaço entre eles e 44 px de altura */
+  dialog.modal footer {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px; /* em px: com a raiz de 10 px, .75rem daria 7,5 px */
+  }
+
+  dialog.modal footer button {
+    min-height: 44px;
+    padding: 0.5rem 1.5rem;
+  }
+
+  dialog.modal footer button + button {
+    margin-left: 0;
+  }
+}
+
+/* Tela de toque mais larga que 800 px (o iPhone deitado tem de 844 a 932 px): o campo segue com 16 px, sem o zoom (R19 de QA do #48) */
+@media (pointer: coarse) {
+  input {
+    font-size: 16px;
+  }
+}
+
+/* Rótulos em 2 linhas (#47, R19 de UX/UI do #49): no computador, a quebra alinha os campos dos pares;
+   com o campo a 100% no celular, ela cortava a frase no meio ("Quanto eu / quero ganhar por mês?") */
+@media (max-width: 800px) {
+  .quebra-larga {
+    display: none;
+  }
+}
+
+/* De 801 a 1000 px (#47, opção A do Líder): o cartão segue ao lado do formulário, mas cada campo ocupa a
+   largura do formulário, um embaixo do outro. A 801 px, os pares tinham 140 a 159 px, e o rótulo de 3 linhas
+   desalinhava as horas do /job em 18 px. Sem pares, a quebra dos rótulos perde a função e some, como no celular */
+@media (min-width: 801px) and (max-width: 1000px) {
+  .input-wrapper {
+    width: 100%;
+  }
+
+  form .input-group {
+    flex-wrap: wrap;
+  }
+
+  form .input-group .input-wrapper + .input-wrapper {
+    margin-left: 0;
+    margin-top: 1.5rem;
+  }
+
+  .quebra-larga {
+    display: none;
+  }
+}

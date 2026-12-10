@@ -51,3 +51,49 @@ aside p {
 main {
   flex: 1;
 }
+
+/* Celular (#47, nota 1 da UX): a 320 px o cartão parava em 219 px, os campos em metade da largura
+   e o segundo de cada par 15 px recuado. Mesmo bloco de 1 coluna do job.css (#44); fica no fim
+   porque este arquivo carrega depois do main.css e a regra de cima (22rem e margin-right 8rem) ganhava */
+@media (max-width: 800px) {
+  /* O cartão vem depois do formulário no HTML (#47, R19 de UX/UI do #49): no celular, Salvar dados
+     fica depois dos 7 campos, na tela e no Tab */
+  aside.card {
+    width: 100%;
+    margin: 2rem 0;
+  }
+
+  .input-wrapper {
+    width: 100%;
+  }
+
+  form .input-group .input-wrapper + .input-wrapper {
+    margin-left: 0;
+    margin-top: 1.5rem;
+  }
+
+  /* Alvos de toque de pelo menos 44 px: campos e Salvar dados */
+  input {
+    min-height: 44px;
+    box-sizing: border-box;
+  }
+
+  aside .button {
+    min-height: 44px;
+  }
+}
+
+/* De 600 a 800 px, o formulário e o cartão param em 32rem, juntos, como no /job */
+@media (min-width: 600px) and (max-width: 800px) {
+  main,
+  aside.card {
+    max-width: 32rem;
+  }
+}
+
+/* No computador o cartão segue à esquerda, como antes: a ordem visual muda só aqui, e não no celular (WCAG 2.4.3) */
+@media (min-width: 801px) {
+  aside.card {
+    order: -1;
+  }
+}

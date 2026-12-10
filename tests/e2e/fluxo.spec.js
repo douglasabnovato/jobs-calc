@@ -1,5 +1,6 @@
 /* Fluxo principal no navegador: perfil -> valor da hora -> job -> painel -> exclusão (#14) */
 const { test, expect } = require("@playwright/test");
+const { fundoInerte, fundoLivre } = require("./dialogo");
 
 /* Sem rede externa (fontes, imagens de exemplo): o teste depende só do app local */
 test.beforeEach(async ({ context }) => {
@@ -17,7 +18,8 @@ test("perfil, job no painel e exclusão só com teclado", async ({ page }, info)
   await page.getByLabel(/quero trabalhar por semana/).fill("5");
   await page.getByLabel(/semanas.*de férias/).fill("4");
   await page.getByRole("button", { name: "Salvar dados" }).click();
-  await expect(page.locator("p.flash")).toHaveText(/Perfil salvo/);
+  /* O valor novo vem na confirmação, no topo: a 320 px o cartão fica ~1150 px abaixo (R19 de UX/UI do #50) */
+  await expect(page.locator("p.flash")).toHaveText(/^Perfil salvo\. O valor da sua hora agora é R\$\s52,00\.$/);
   await expect(page.locator("aside strong")).toHaveText(/R\$\s52,00/);
   await expect(page.locator(".hours-month")).toContainText("100 horas");
 
@@ -66,15 +68,28 @@ test("Esc fecha a confirmação e o foco volta ao botão de excluir", async ({ p
   const excluir = page.getByRole("button", { name: `Excluir ${nome}` });
   await excluir.click();
   await expect(page.getByRole("dialog")).toBeVisible();
-  /* Fundo inerte com a confirmação aberta (#19): cabeçalho e lista saem do teclado e do leitor de tela */
-  await expect(page.locator("body > header")).toHaveJSProperty("inert", true);
-  await expect(page.locator("body > .container")).toHaveJSProperty("inert", true);
-  await expect(page.locator(".modal-wrapper")).toHaveJSProperty("inert", false);
+  /* Fundo inerte com a confirmação aberta (#19, #30): cabeçalho e lista fora do clique e do teclado */
+  await fundoInerte(page);
   await page.keyboard.press("Escape");
   await expect(page.getByRole("dialog")).toBeHidden();
-  await expect(page.locator("body > header")).toHaveJSProperty("inert", false);
-  await expect(page.locator("body > .container")).toHaveJSProperty("inert", false);
+  await fundoLivre(page);
   await expect(excluir).toBeFocused();
   await expect(page.locator("li.card", { hasText: nome })).toHaveCount(1);
+
+  /* O botão Cancelar também fecha, sem excluir (#30) */
+  await excluir.click();
+  await page.getByRole("dialog").getByRole("button", { name: "Cancelar" }).click();
+  await expect(page.getByRole("dialog")).toBeHidden();
+  await expect(page.locator("li.card", { hasText: nome })).toHaveCount(1);
+
+  /* Aberto por um clique que não dá foco ao botão, como no Safari: o foco volta mesmo assim (R19 de QA do #45) */
+  await excluir.evaluate((botao) => {
+    botao.blur();
+    botao.click();
+  });
+  await expect(page.getByRole("dialog")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog")).toBeHidden();
+  await expect(excluir).toBeFocused();
 });
 /* Fim de fluxo.spec.js */

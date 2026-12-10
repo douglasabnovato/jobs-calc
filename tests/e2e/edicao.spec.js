@@ -1,6 +1,8 @@
 /* Tela de edição do job (/job/:id) no navegador: salvar, excluir só com teclado e axe (#27) */
 const { test, expect } = require("@playwright/test");
 const AxeBuilder = require("@axe-core/playwright").default;
+const { semRolagemLateral } = require("./largura");
+const { fundoInerte, fundoLivre } = require("./dialogo");
 
 /* Sem rede externa (fontes, imagens de exemplo): o teste depende só do app local */
 test.beforeEach(async ({ context }) => {
@@ -41,6 +43,7 @@ async function tabAte(page, alvo, maximo = 20) {
 async function semViolacoes(page) {
   const { violations } = await new AxeBuilder({ page }).analyze();
   expect(violations.map((v) => `${v.id} (${v.impact}): ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`)).toEqual([]);
+  await semRolagemLateral(page, new URL(page.url()).pathname);
 }
 
 test("edição salva as horas e mostra o novo valor no aside", async ({ page, baseURL }, info) => {
@@ -76,15 +79,12 @@ test("exclusão pela tela de edição só com teclado, com o fundo inerte", asyn
   await expect(dialog.getByRole("button", { name: "Cancelar" })).toBeFocused();
 
   /* Fundo inerte com a confirmação aberta (#19), também nesta tela */
-  await expect(page.locator("body > header")).toHaveJSProperty("inert", true);
-  await expect(page.locator("body > .container")).toHaveJSProperty("inert", true);
-  await expect(page.locator(".modal-wrapper")).toHaveJSProperty("inert", false);
+  await fundoInerte(page);
 
   /* Esc fecha, o fundo volta e o foco retorna ao botão de excluir */
   await page.keyboard.press("Escape");
   await expect(dialog).toBeHidden();
-  await expect(page.locator("body > header")).toHaveJSProperty("inert", false);
-  await expect(page.locator("body > .container")).toHaveJSProperty("inert", false);
+  await fundoLivre(page);
   await expect(excluir).toBeFocused();
 
   /* Enter abre de novo, Tab vai a "Excluir job" e Enter confirma */

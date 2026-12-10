@@ -7,15 +7,8 @@
   <%- include('parts/page-header', { title: 'Meu perfil' }) %>
   <% const f = form || { name: profile.name, avatar: profile.avatar, 'monthly-budget': (profile.monthlyBudgetCents / 100).toFixed(2).replace('.', ','), 'hours-per-day': String(profile.hoursPerDay).replace('.', ','), 'days-per-week': profile.daysPerWeek, 'vacation-per-year': profile.vacationPerYear, 'billable-percent': profile.billablePercent }; %>
   <div class="container animate-up delay-2">
-    <aside class="card">
-      <% if (profile.avatar) { %><img src="<%= profile.avatar %>" alt="" /><% } %>
-      <h2><%= profile.name %></h2>
-      <p>O valor da sua hora é <br /><strong><%= formatBRL(hourCents) %></strong></p>
-      <p class="hours-month">Base do cálculo: <%= hoursMonth.toLocaleString('pt-BR', { maximumFractionDigits: 1 }) %> horas de trabalho por mês, já sem as férias; <%= hoursBillable.toLocaleString('pt-BR', { maximumFractionDigits: 1 }) %> cobradas do cliente (<%= profile.billablePercent %>%).</p>
-      <button class="button green" form="form-profile" type="submit">Salvar dados</button>
-    </aside>
     <main>
-      <% if (flash) { %><p class="flash" role="status">Perfil salvo. O valor da hora foi recalculado.</p><% } %>
+      <% if (flash) { %><p class="flash" role="status">Perfil salvo. O valor da sua hora agora é <%= formatBRL(hourCents) %>.</p><% } %>
       <form id="form-profile" method="post" action="/profile" novalidate>
         <fieldset>
           <legend>Dados do perfil</legend>
@@ -30,20 +23,27 @@
           <legend>Planejamento</legend>
           <div class="separator light"></div>
           <div class="input-group">
-            <%- include('parts/field', { name: 'monthly-budget', label: 'Quanto eu <br/>quero ganhar por mês? (R$)', type: 'text', inputmode: 'decimal', value: f['monthly-budget'], required: true, error: errors['monthly-budget'] }) %>
-            <%- include('parts/field', { name: 'hours-per-day', label: 'Quantas horas <br/>quero trabalhar por dia?', type: 'text', inputmode: 'decimal', value: f['hours-per-day'], required: true, error: errors['hours-per-day'] }) %>
+            <%- include('parts/field', { name: 'monthly-budget', label: 'Quanto eu <br class="quebra-larga">quero ganhar por mês? (R$)', type: 'text', inputmode: 'decimal', value: f['monthly-budget'], required: true, error: errors['monthly-budget'] }) %>
+            <%- include('parts/field', { name: 'hours-per-day', label: 'Quantas horas <br class="quebra-larga">quero trabalhar por dia?', type: 'text', inputmode: 'decimal', value: f['hours-per-day'], required: true, error: errors['hours-per-day'] }) %>
           </div>
           <div class="input-group">
-            <%- include('parts/field', { name: 'days-per-week', label: 'Quantos dias <br/>quero trabalhar por semana?', type: 'number', value: f['days-per-week'], required: true, error: errors['days-per-week'] }) %>
-            <%- include('parts/field', { name: 'vacation-per-year', label: 'Quantas semanas <br/>por ano quero de férias?', type: 'number', value: f['vacation-per-year'], required: true, error: errors['vacation-per-year'] }) %>
+            <%- include('parts/field', { name: 'days-per-week', label: 'Quantos dias <br class="quebra-larga">quero trabalhar por semana?', type: 'number', value: f['days-per-week'], required: true, error: errors['days-per-week'] }) %>
+            <%- include('parts/field', { name: 'vacation-per-year', label: 'Quantas semanas <br class="quebra-larga">por ano quero de férias?', type: 'number', value: f['vacation-per-year'], required: true, error: errors['vacation-per-year'] }) %>
           </div>
           <div class="input-group">
-            <%- include('parts/field', { name: 'billable-percent', label: 'Quanto do tempo <br/>é cobrado do cliente? (%)', type: 'number', value: f['billable-percent'], required: true, error: errors['billable-percent'] }) %>
+            <%- include('parts/field', { name: 'billable-percent', label: 'Quanto do tempo <br class="quebra-larga">é cobrado do cliente? (%)', type: 'number', value: f['billable-percent'], required: true, error: errors['billable-percent'] }) %>
           </div>
           <p class="hint">O resto vai para vendas, e-mails e administração. Guias de preço citam de 50% a 80% de tempo cobrado.</p>
         </fieldset>
       </form>
     </main>
+    <aside class="card">
+      <% if (profile.avatar) { %><img src="<%= profile.avatar %>" alt="" /><% } %>
+      <h2><%= profile.name %></h2>
+      <p>O valor da sua hora é <br /><strong><%= formatBRL(hourCents) %></strong></p>
+      <p class="hours-month">Base do cálculo: <%= hoursMonth.toLocaleString('pt-BR', { maximumFractionDigits: 1 }) %> horas de trabalho por mês, já sem as férias; <%= hoursBillable.toLocaleString('pt-BR', { maximumFractionDigits: 1 }) %> cobradas do cliente (<%= profile.billablePercent %>%).</p>
+      <button class="button green" form="form-profile" type="submit">Salvar dados</button>
+    </aside>
   </div>
 </body>
 </html>
