@@ -62,13 +62,15 @@ Node 22 ou 24 · Express 5 · EJS · SQLite (better-sqlite3) · helmet · node:t
 ## Como rodar
 
 ```sh
-npm install
+npm ci                  # no Windows: npm ci --ignore-scripts
 cp .env.example .env    # opcional
 npm run dev             # http://localhost:3000
 npm test                # 18 testes de unidade
 npx playwright install chromium   # uma vez
 npm run test:e2e        # 35 testes no navegador, em 3 larguras (fluxo, edição, axe e largura)
 ```
+
+**Por que `--ignore-scripts` no Windows:** um [defeito do npm](https://github.com/npm/cli/issues/9837) manda compilar o `better-sqlite3` 13, e isso falha sem Python; o pacote já traz o arquivo pronto, e nenhuma outra dependência tem script de instalação.
 
 Para reaproveitar dados de uma cópia local antiga do banco, que não está mais no Git, rode uma vez com `DATABASE_FILE=./dbjobscalc.sqlite`: a migration converte os valores para centavos e mantém os jobs.
 
