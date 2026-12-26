@@ -280,3 +280,35 @@ main {
     grid-area: rb;
   }
 }
+
+/* Celular: logo e perfil na primeira linha, aviso inteiro na de baixo; antes, o ícone do aviso cobria o fim do logo */
+@media(max-width:770px) {
+  #top {
+    flex-wrap: wrap;
+    gap: 12px 16px;
+  }
+  #notification {
+    order: 3;
+    flex-basis: 100%;
+  }
+  #avatar-profile p {
+    margin-right: 0;
+  }
+  #avatar-profile img {
+    margin-left: 12px;
+  }
+  /* Editar e excluir com alvo de 44 px, e os dois ícones do mesmo tamanho */
+  .column.actions {
+    gap: 8px;
+  }
+  .column.actions .button {
+    width: 44px;
+    height: 44px;
+    margin: 0;
+  }
+  .column.actions .button img {
+    width: 24px;
+    height: 24px;
+  }
+}
+/* Fim de index.css */

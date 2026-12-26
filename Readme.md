@@ -6,7 +6,10 @@
 
 <p align="center">Calculadora de freelas: valor da hora, orçamento e prazo de cada job.</p>
 
-<p align="center"><img alt="Tela do JobsCalc" src="./.github/jobs-calc.jpg" width="720" /></p>
+<p align="center"><img alt="Painel do JobsCalc no computador, a 1366 px: aviso de 3 horas extras na agenda, resumo com 2 projetos, 2 em andamento e 0 encerrados, o botão Adicionar novo job e dois jobs de exemplo com prazo, valor e situação" src="./.github/painel-1366.jpg" width="640" />
+<img alt="Painel do JobsCalc no celular, a 375 px: logo e perfil na primeira linha, o aviso da agenda na de baixo, o resumo, o botão Adicionar novo job e dois jobs de exemplo com os botões de editar e excluir" src="./.github/painel-375.jpg" width="200" /></p>
+
+<p align="center"><em>Capturas de 26/12/2026, da versão deste README rodando no computador, com os jobs de exemplo.</em></p>
 
 ## 🧠 O que aprendi
 
@@ -62,13 +65,15 @@ Node 22 ou 24 · Express 5 · EJS · SQLite (better-sqlite3) · helmet · node:t
 ## Como rodar
 
 ```sh
-npm install
+npm ci                  # no Windows: npm ci --ignore-scripts
 cp .env.example .env    # opcional
 npm run dev             # http://localhost:3000
 npm test                # 18 testes de unidade
 npx playwright install chromium   # uma vez
 npm run test:e2e        # 35 testes no navegador, em 3 larguras (fluxo, edição, axe e largura)
 ```
+
+**Por que `--ignore-scripts` no Windows:** um [defeito do npm](https://github.com/npm/cli/issues/9837) manda compilar o `better-sqlite3` 13, e isso falha sem Python; o pacote já traz o arquivo pronto, e nenhuma outra dependência tem script de instalação.
 
 Para reaproveitar dados de uma cópia local antiga do banco, que não está mais no Git, rode uma vez com `DATABASE_FILE=./dbjobscalc.sqlite`: a migration converte os valores para centavos e mantém os jobs.
 

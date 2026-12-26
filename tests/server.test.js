@@ -43,6 +43,15 @@ test("em produção, só com o usuário, não sobe", async () => {
   assert.match(output, /Defina APP_PASSWORD/);
 });
 
+test("em produção, usuário ou senha só com espaços conta como vazio", async () => {
+  const password = await start({ NODE_ENV: "production", APP_USER: "teste", APP_PASSWORD: "   " });
+  assert.equal(password.result, 1);
+  assert.match(password.output, /Defina APP_PASSWORD no/);
+  const user = await start({ NODE_ENV: "production", APP_USER: " ", APP_PASSWORD: "teste-local" });
+  assert.equal(user.result, 1);
+  assert.match(user.output, /Defina APP_USER no/);
+});
+
 test("em produção, com os dois, sobe", async () => {
   const { result } = await start({ NODE_ENV: "production", APP_USER: "teste", APP_PASSWORD: "teste-local" });
   assert.equal(result, "no ar");

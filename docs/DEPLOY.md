@@ -57,9 +57,10 @@ Branch principal: **`master`**.
 ### Etapa 1 · Validar localmente (Git Bash)
 
 1. Clonar numa pasta de trabalho: `git clone -c core.longpaths=true https://github.com/douglasabnovato/jobs-calc` e `cd jobs-calc`.
-2. `npm ci` (Node 22 ou 24).
+2. `npm ci --ignore-scripts` no Windows; `npm ci` no Linux e no macOS (Node 22 ou 24).
+   - No Windows, um [defeito do npm](https://github.com/npm/cli/issues/9837) manda compilar o `better-sqlite3` 13, e isso falha sem Python; o pacote já traz o arquivo pronto.
 3. `npm test` (esperado: todos passando).
-4. `npx playwright install chromium` uma vez e `npm run test:e2e` (esperado: 8 testes passando).
+4. `npx playwright install chromium` uma vez e `npm run test:e2e` (esperado: todos passando).
 5. Opcional, para migrar dados antigos de uma cópia local: `DATABASE_FILE=./dbjobscalc.sqlite npm start` uma vez, depois `Ctrl+C`.
 6. Simular produção: `PORT=3000 NODE_ENV=production TRUST_PROXY=1 DATABASE_FILE=./data/producao-local.sqlite APP_USER=teste APP_PASSWORD=teste-local npm start` (no Render o banco fica em `/tmp`; aqui vai para `data/`, que o Git ignora).
    - `http://localhost:3000/health` responde `{"status":"ok","jobs":0}` sem pedir senha.
@@ -82,7 +83,7 @@ Branch principal: **`master`**.
 ### Etapa 4 · Conferir no ar
 
 1. `https://jobs-calc.onrender.com/health` responde `{"status":"ok","jobs":0}`.
-2. `https://jobs-calc.onrender.com/` **pede usuário e senha**. Se o deploy falhar com "Defina APP_USER…", uma das duas ficou vazia: corrija em **Environment** e salve.
+2. `https://jobs-calc.onrender.com/` **pede usuário e senha**. Se o deploy falhar com "Defina APP_USER…", uma das duas ficou vazia ou só com espaços: corrija em **Environment** e salve.
 3. Com a senha: o painel carrega com logo e estilos; em **Perfil**, salvar a renda mensal mostra o novo valor da hora.
 4. Criar um job de teste mostra orçamento e prazo calculados; excluir pede confirmação.
 5. Números com vírgula (`2,5`) são aceitos; campo vazio mostra erro por campo.
