@@ -76,7 +76,7 @@ Para reaproveitar dados de uma cópia local antiga do banco, que não está mais
 
 - **Publicação:** Fora do ar desde a conferência de 31/10/2026, com 404 também em 16/11/2026 e em 09/12/2026 (#12); para ver o projeto, rode localmente (seção "Como rodar"). O `render.yaml` continua no repositório.
 - GitHub Pages não serve aqui: o projeto tem servidor Express e banco SQLite, e o Pages só publica arquivos estáticos.
-- **`APP_USER` e `APP_PASSWORD` são obrigatórios em produção**: sem eles qualquer pessoa com o link edita os jobs. O Render pede os dois ao criar o serviço.
+- **`APP_USER` e `APP_PASSWORD` são obrigatórios em produção**: sem os dois, o servidor não sobe (o painel mostra a sua renda e deixa editar os jobs). O Render pede os dois ao criar o serviço.
 - O SQLite de produção fica em `/tmp/jobs-calc.sqlite`: perfil e jobs **somem a cada reinício ou deploy**.
 - Passo a passo completo: [docs/DEPLOY.md](docs/DEPLOY.md).
 

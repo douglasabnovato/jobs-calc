@@ -4,8 +4,20 @@ const { openDatabase } = require("./db/connection");
 const { createRepositories } = require("./repositories");
 const { createApp } = require("./app");
 
+/* Em produção, sem usuário ou senha o painel ficaria aberto a qualquer pessoa com o link */
+function missingAccess({ production, basicAuthUser, basicAuthPassword }) {
+  if (!production) return [];
+  return [!basicAuthUser && "APP_USER", !basicAuthPassword && "APP_PASSWORD"].filter(Boolean);
+}
+
 /* Abre o banco e sobe o servidor HTTP */
 function main() {
+  const missing = missingAccess(config);
+  if (missing.length) {
+    console.error(`Defina ${missing.join(" e ")} no ambiente: em produção, o JobsCalc não sobe sem senha.`);
+    process.exitCode = 1;
+    return;
+  }
   const repos = createRepositories(openDatabase(config.databaseFile));
   const app = createApp({
     repos,

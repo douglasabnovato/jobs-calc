@@ -2,6 +2,7 @@
 const path = require("path");
 
 module.exports = {
+  production: process.env.NODE_ENV === "production",
   port: Number(process.env.PORT) || 3000,
   databaseFile: process.env.DATABASE_FILE || path.join(__dirname, "..", "data", "jobscalc.sqlite"),
   basicAuthUser: process.env.APP_USER || "",

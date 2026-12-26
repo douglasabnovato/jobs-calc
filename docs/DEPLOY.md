@@ -39,7 +39,7 @@ Colocar no ar, sem custo, uma aplicação Express + EJS + SQLite (better-sqlite3
 
 ### Pontos de atenção (segurança e LGPD)
 
-- **`APP_USER` e `APP_PASSWORD` são obrigatórios em produção.** O código só pede senha quando os dois estão definidos; se ficarem vazios, qualquer pessoa com o link vê a sua renda mensal e cria, edita ou apaga jobs.
+- **`APP_USER` e `APP_PASSWORD` são obrigatórios em produção.** Com `NODE_ENV=production`, o servidor não sobe se faltar um deles e diz qual falta nos **Logs**. Assim, o painel nunca fica aberto por engano.
 - A senha trafega no cabeçalho do acesso básico do navegador: só é segura sob HTTPS (o Render já entrega `https://`). Use uma senha longa e exclusiva (gerenciador de senhas), nunca a mesma de outros serviços.
 - `/health` fica aberto sem senha (o Render precisa dele para o health check) e mostra apenas a quantidade de jobs.
 - POSTs de outra origem, ou sem `Origin` e sem `Referer`, são recusados com 403 (verificação de origem).
@@ -51,14 +51,14 @@ Branch principal: **`master`**.
 
 ### Etapa 0 · Definir os segredos
 
-1. Escolher um nome de usuário e gerar uma senha forte com 20 ou mais caracteres, só letras e números, no gerenciador de senhas.
+1. Escolher um nome de usuário, sem dois-pontos (`:`), e gerar uma senha forte com 20 ou mais caracteres, só letras e números, no gerenciador de senhas.
 2. Guardar os dois: o Render vai pedi-los na Etapa 3 como `APP_USER` e `APP_PASSWORD`. Não escreva a senha em issue, commit ou chat.
 
 ### Etapa 1 · Validar localmente (Git Bash)
 
 1. Clonar numa pasta de trabalho: `git clone -c core.longpaths=true https://github.com/douglasabnovato/jobs-calc` e `cd jobs-calc`.
 2. `npm ci` (Node 22 ou 24).
-3. `npm test` (esperado: 17 testes passando).
+3. `npm test` (esperado: todos passando).
 4. `npx playwright install chromium` uma vez e `npm run test:e2e` (esperado: 8 testes passando).
 5. Opcional, para migrar dados antigos de uma cópia local: `DATABASE_FILE=./dbjobscalc.sqlite npm start` uma vez, depois `Ctrl+C`.
 6. Simular produção: `PORT=3000 NODE_ENV=production TRUST_PROXY=1 DATABASE_FILE=./data/producao-local.sqlite APP_USER=teste APP_PASSWORD=teste-local npm start` (no Render o banco fica em `/tmp`; aqui vai para `data/`, que o Git ignora).
@@ -82,7 +82,7 @@ Branch principal: **`master`**.
 ### Etapa 4 · Conferir no ar
 
 1. `https://jobs-calc.onrender.com/health` responde `{"status":"ok","jobs":0}`.
-2. `https://jobs-calc.onrender.com/` **pede usuário e senha**. Se abrir o painel direto, as variáveis ficaram vazias: corrija em **Environment** e salve (o Render reinicia).
+2. `https://jobs-calc.onrender.com/` **pede usuário e senha**. Se o deploy falhar com "Defina APP_USER…", uma das duas ficou vazia: corrija em **Environment** e salve.
 3. Com a senha: o painel carrega com logo e estilos; em **Perfil**, salvar a renda mensal mostra o novo valor da hora.
 4. Criar um job de teste mostra orçamento e prazo calculados; excluir pede confirmação.
 5. Números com vírgula (`2,5`) são aceitos; campo vazio mostra erro por campo.
