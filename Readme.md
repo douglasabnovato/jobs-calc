@@ -6,9 +6,10 @@
 
 <p align="center">Calculadora de freelas: valor da hora, orçamento e prazo de cada job.</p>
 
-<p align="center"><img alt="Painel do JobsCalc no computador, a 1366 px: aviso de 3 horas extras na agenda, resumo com 2 projetos, 2 em andamento e 0 encerrados, o botão Adicionar novo job e dois jobs de exemplo com prazo, valor e situação" src="./.github/painel-1366.jpg" width="720" /></p>
+<p align="center"><img alt="Painel do JobsCalc no computador, a 1366 px: aviso de 3 horas extras na agenda, resumo com 2 projetos, 2 em andamento e 0 encerrados, o botão Adicionar novo job e dois jobs de exemplo com prazo, valor e situação" src="./.github/painel-1366.jpg" width="640" />
+<img alt="Painel do JobsCalc no celular, a 375 px: logo e perfil na primeira linha, o aviso da agenda na de baixo, o resumo, o botão Adicionar novo job e dois jobs de exemplo com os botões de editar e excluir" src="./.github/painel-375.jpg" width="200" /></p>
 
-<p align="center"><em>Captura de 26/12/2026, da versão deste README rodando no computador, com os jobs de exemplo.</em></p>
+<p align="center"><em>Capturas de 26/12/2026, da versão deste README rodando no computador, com os jobs de exemplo.</em></p>
 
 ## 🧠 O que aprendi
 
