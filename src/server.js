@@ -4,10 +4,11 @@ const { openDatabase } = require("./db/connection");
 const { createRepositories } = require("./repositories");
 const { createApp } = require("./app");
 
-/* Em produção, sem usuário ou senha o painel ficaria aberto a qualquer pessoa com o link */
+/* Em produção, sem usuário ou senha o painel ficaria aberto a qualquer pessoa com o link.
+   Só com espaços conta como vazio: é um campo que ficou por preencher */
 function missingAccess({ production, basicAuthUser, basicAuthPassword }) {
   if (!production) return [];
-  return [!basicAuthUser && "APP_USER", !basicAuthPassword && "APP_PASSWORD"].filter(Boolean);
+  return [!basicAuthUser.trim() && "APP_USER", !basicAuthPassword.trim() && "APP_PASSWORD"].filter(Boolean);
 }
 
 /* Abre o banco e sobe o servidor HTTP */

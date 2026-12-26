@@ -40,6 +40,7 @@ Teste no navegador da tela de edição, com axe (#27); Express 4 → 5, com `req
 
 ## Histórico
 
+- 26/12/2026 (na branch, ainda fora da `master`): em produção, usuário ou senha só com espaços conta como vazio, e o servidor não sobe. 1 teste novo em `tests/server.test.js`. Nenhum critério muda.
 - 09/12/2026: critérios 3 e 11 com o [run 48107025190](https://github.com/douglasabnovato/jobs-calc/actions/runs/48107025190) da sprint (18 de unidade; 77 de interface passam e 28 são pulados por largura); 0 alertas, ruleset e 404 conferidos; o `<dialog>` do critério 8 está na sprint, fora da `master`. Resumo igual: 9 de 10.
 - 08/12/2026: critério 8 ganha a faixa de 801 a 1000 px (#47), sem mudar a situação.
 - 08/12/2026: critério 8 ganha os rótulos sem quebra forçada no celular (#47), sem mudar a situação.

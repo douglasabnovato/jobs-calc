@@ -82,7 +82,7 @@ Branch principal: **`master`**.
 ### Etapa 4 · Conferir no ar
 
 1. `https://jobs-calc.onrender.com/health` responde `{"status":"ok","jobs":0}`.
-2. `https://jobs-calc.onrender.com/` **pede usuário e senha**. Se o deploy falhar com "Defina APP_USER…", uma das duas ficou vazia: corrija em **Environment** e salve.
+2. `https://jobs-calc.onrender.com/` **pede usuário e senha**. Se o deploy falhar com "Defina APP_USER…", uma das duas ficou vazia ou só com espaços: corrija em **Environment** e salve.
 3. Com a senha: o painel carrega com logo e estilos; em **Perfil**, salvar a renda mensal mostra o novo valor da hora.
 4. Criar um job de teste mostra orçamento e prazo calculados; excluir pede confirmação.
 5. Números com vírgula (`2,5`) são aceitos; campo vazio mostra erro por campo.
