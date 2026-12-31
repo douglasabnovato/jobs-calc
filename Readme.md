@@ -1,7 +1,7 @@
 > **Projeto de estudo.** Estado conferido em 31/10/2026: os endereços que seguem fora do ar foram retirados deste README. Detalhes em [docs/AVALIACAO.md](docs/AVALIACAO.md) e próximos passos em [docs/PLANO-ESTRATEGICO.md](docs/PLANO-ESTRATEGICO.md).
 
 <h1 align="center">
-  <img alt="JobsCalc" src="./.github/jobscalc.png" width="220" />
+  <img alt="Desenho do painel do JobsCalc em um notebook: o resumo de projetos e a lista de jobs com prazo, valor e situação" src="./.github/jobscalc.png" width="220" />
 </h1>
 
 <p align="center">Calculadora de freelas: valor da hora, orçamento e prazo de cada job.</p>
